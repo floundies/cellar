@@ -1,0 +1,733 @@
+/* Journal / palate: the compact cellar dashboard in the supplied visual guide. */
+.journal-screen {
+  max-width:1000px;
+  margin:24px auto 0;
+  --palate-card-top:#422528;
+  --palate-card-base:#25191a;
+  --palate-card-edge:#68403b;
+  --palate-chip:#69373a;
+  --palate-soft:#25231d
+}
+.journal-header {
+  position:relative;
+  isolation:isolate;
+  background:#17140f url('/art/journal-linen.webp') right 45%/auto 160% no-repeat;
+  border-radius:15px;
+  overflow:hidden;
+  color:#f2e7ce;
+  padding:30px 25px 0;
+  min-height:180px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end
+}
+.journal-header:before {
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(90deg,#17140f 0%,#17140f 44%,transparent 80%)
+}
+.journal-header-copy {
+  padding-bottom:27px
+}
+.journal-header-copy>p {
+  color:#dcc29b;
+  font-size:13px;
+  margin:0 0 10px;
+  letter-spacing:.02em
+}
+.journal-header-copy h1 {
+  font-size:38px;
+  line-height:1.1;
+  margin:0 0 10px;
+  letter-spacing:-.025em;
+  color:#f2e7ce
+}
+.journal-header-copy>span {
+  display:block;
+  font-size:14px;
+  line-height:1.5;
+  color:#d2c7af;
+  max-width:430px
+}
+.journal-palate-stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  padding:2px 0 20px;
+  margin:0 0 22px;
+  border-bottom:1px solid var(--line);
+  text-align:center
+}
+.journal-palate-stats>span {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  font-size:11px;
+  color:var(--muted);
+  border-right:1px solid #d0b48b2b
+}
+.journal-palate-stats>span:last-child {
+  border:0
+}
+.journal-palate-stats strong {
+  font:27px Georgia,serif;
+  color:var(--ink)
+}
+.journal-nav {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:3px;
+  padding:4px;
+  margin:16px 0 21px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:30px;
+  min-height:48px
+}
+.journal-nav>button {
+  display:block;
+  min-width:0;
+  min-height:40px;
+  padding:8px 3px;
+  border-radius:25px;
+  white-space:nowrap;
+  font-size:14px;
+  background:transparent;
+  color:var(--muted);
+  font-weight:400
+}
+.journal-nav>button.active {
+  background:var(--wine);
+  color:#f7ead7;
+  box-shadow:inset 0 1px 0 #ffffff10
+}
+.journal-screen>.journal {
+  max-width:none
+}
+.taste-profile--dashboard {
+  max-width:none
+}
+.palate-profile-link {
+  display:flex;
+  align-items:center;
+  gap:15px;
+  padding:18px 20px;
+  width:100%;
+  text-align:left;
+  color:var(--ink);
+  background:linear-gradient(110deg,var(--palate-card-top),var(--palate-card-base));
+  border:1px solid var(--palate-card-edge);
+  border-radius:12px;
+  box-shadow:inset 0 1px 0 #ffffff09
+}
+.palate-profile-link>svg {
+  color:var(--brass)
+}
+.palate-profile-link>span {
+  flex:1;
+  min-width:0
+}
+.palate-profile-link strong {
+  display:block;
+  font:26px Georgia,serif;
+  line-height:1.2
+}
+.palate-profile-link small {
+  display:block;
+  font:italic 14px Georgia,serif;
+  color:var(--muted);
+  line-height:1.5;
+  margin-top:5px
+}
+.palate-heatmap {
+  margin:24px 0 20px
+}
+.palate-heatmap>header h2 {
+  font-size:27px;
+  margin:0 0 5px;
+  line-height:1.2
+}
+.palate-heatmap>header p {
+  font-size:14px;
+  line-height:1.4;
+  margin:0 0 15px
+}
+.palate-heat-scroll {
+  overflow-x:auto;
+  max-width:100%;
+  padding:0 0 2px
+}
+.palate-heat-table {
+  width:100%;
+  table-layout:fixed;
+  border-collapse:separate;
+  border-spacing:3px;
+  font-size:12px
+}
+.palate-region-column {
+  width:24%
+}
+.palate-heat-table thead th {
+  font-size:12px;
+  font-weight:400;
+  line-height:1.2;
+  padding:0 2px 8px;
+  vertical-align:bottom;
+  overflow-wrap:anywhere;
+  color:var(--ink)
+}
+.palate-heat-table tbody th {
+  text-align:left;
+  font:14px Georgia,serif;
+  line-height:1.2;
+  padding:4px 5px 4px 0;
+  overflow-wrap:anywhere;
+  max-width:90px
+}
+.palate-heat-table td {
+  padding:0
+}
+.palate-heat-cell,.palate-heat-empty {
+  width:100%;
+  height:37px;
+  min-width:0;
+  border-radius:5px;
+  display:flex;
+  align-items:center;
+  justify-content:center
+}
+.palate-heat-cell {
+  font:14px Georgia,serif;
+  border:1px solid #ffffff0b;
+  color:#f4e7d4;
+  box-shadow:inset 0 1px 3px #ffffff08
+}
+.palate-heat-cell.love,.palate-heat-legend .love {
+  background:linear-gradient(140deg,#913845,#64252f)
+}
+.palate-heat-cell.like,.palate-heat-legend .like {
+  background:linear-gradient(140deg,#734143,#4b2d2e)
+}
+.palate-heat-cell.mixed,.palate-heat-legend .mixed {
+  background:linear-gradient(140deg,#59513b,#3b3729)
+}
+.palate-heat-cell.less,.palate-heat-legend .less {
+  background:linear-gradient(140deg,#3e2c29,#29201e)
+}
+.palate-heat-empty {
+  background:var(--palate-soft);
+  border:1px solid var(--line);
+  opacity:.4
+}
+.palate-heat-legend {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:8px 15px;
+  padding-top:13px
+}
+.palate-heat-legend>span {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font:12px Georgia,serif;
+  color:var(--muted)
+}
+.palate-heat-legend i {
+  display:inline-block;
+  width:15px;
+  height:14px;
+  border-radius:4px;
+  border:1px solid #ffffff0b
+}
+.palate-heat-caption {
+  font-size:12px;
+  text-align:center;
+  line-height:1.4;
+  margin:13px 0 0;
+  color:var(--muted)
+}
+.palate-method {
+  font-size:13px;
+  margin-top:10px;
+  color:var(--muted)
+}
+.palate-method summary {
+  cursor:pointer;
+  min-height:28px;
+  line-height:28px
+}
+.palate-method p {
+  font-size:14px;
+  line-height:1.6;
+  margin:10px 0
+}
+.palate-card-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px
+}
+.palate-tile {
+  min-width:0;
+  padding:19px 18px;
+  border:1px solid var(--palate-card-edge);
+  border-radius:12px;
+  background:linear-gradient(135deg,var(--palate-card-top),var(--palate-card-base));
+  color:var(--ink);
+  box-shadow:inset 0 1px 0 #ffffff07;
+  text-align:left
+}
+.palate-tile h3 {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font:23px Georgia,serif;
+  line-height:1.15;
+  margin:0 0 17px
+}
+.palate-tile h3 svg {
+  color:var(--brass)
+}
+.palate-tile-empty {
+  font-size:14px;
+  line-height:1.6;
+  margin:0;
+  color:var(--muted)
+}
+.palate-top-list {
+  list-style:none;
+  padding:0;
+  margin:0
+}
+.palate-top-list li+li {
+  border-top:1px solid #ba93821c;
+  margin-top:10px;
+  padding-top:10px
+}
+.palate-top-list button {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  justify-content:space-between;
+  background:transparent;
+  color:inherit;
+  width:100%;
+  padding:0;
+  text-align:left;
+  font-size:14px;
+  line-height:1.3;
+  min-height:35px
+}
+.palate-top-list small {
+  font-size:12px;
+  display:block;
+  color:var(--muted);
+  margin-top:4px
+}
+.palate-top-list b {
+  font:18px Georgia,serif;
+  color:var(--brass)
+}
+.palate-flavour-chips {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px
+}
+.palate-flavour-chips button {
+  font:14px Georgia,serif;
+  color:var(--ink);
+  border-radius:18px;
+  background:var(--palate-chip);
+  padding:6px 11px;
+  line-height:1.2
+}
+.palate-tile-button {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  cursor:pointer
+}
+.palate-tile-button:hover {
+  border-color:var(--brass)
+}
+.palate-mini-dna {
+  display:grid;
+  gap:11px
+}
+.palate-mini-dna>div>span {
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:5px
+}
+.palate-mini-dna>div>div {
+  height:4px;
+  background:#ffffff0c;
+  border-radius:5px
+}
+.palate-mini-dna i {
+  height:100%;
+  display:block;
+  border-radius:5px;
+  background:#b86974
+}
+.palate-tile-link {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  background:transparent;
+  color:var(--brass);
+  font-size:12px;
+  text-align:left;
+  padding:0;
+  line-height:1.5;
+  margin-top:18px
+}
+.palate-tile-explore>p {
+  font:20px Georgia,serif;
+  line-height:1.3;
+  margin:0 0 10px;
+  color:var(--ink)
+}
+.palate-tile-explore>small {
+  font-size:13px;
+  color:var(--muted);
+  line-height:1.5
+}
+.palate-tile-button .palate-tile-link {
+  margin-top:auto;
+  padding-top:17px
+}
+.palate-all-ratings,.palate-feedback {
+  border-top:1px solid var(--line);
+  margin-top:23px;
+  padding-top:3px
+}
+.palate-all-ratings>summary,.palate-feedback>summary {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  cursor:pointer;
+  min-height:58px;
+  font-size:15px;
+  color:var(--ink);
+  list-style:none
+}
+.palate-all-ratings>summary::-webkit-details-marker,.palate-feedback>summary::-webkit-details-marker {
+  display:none
+}
+.palate-all-ratings>summary:after,.palate-feedback>summary:after {
+  content:'+';
+  margin-left:auto;
+  font-size:21px;
+  color:var(--brass);
+  font-weight:300
+}
+.palate-all-ratings[open]>summary:after,.palate-feedback[open]>summary:after {
+  content:'−'
+}
+.palate-all-ratings>summary>svg,.palate-feedback>summary>svg {
+  color:var(--brass)
+}
+.palate-feedback>summary small {
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  margin-top:3px
+}
+.palate-feedback .taste-recommendations {
+  margin:0;
+  padding:0;
+  border:0
+}
+.palate-rating-columns {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:25px;
+  padding:12px 0 5px
+}
+.palate-rating-columns h3 {
+  font-size:22px;
+  margin-bottom:8px
+}
+.palate-panel {
+  max-width:560px
+}
+.palate-panel header h2 {
+  font-size:29px
+}
+.palate-panel>p {
+  font-size:16px
+}
+.palate-panel>.palate-panel-note {
+  font-size:13px;
+  margin:20px 0;
+  color:var(--muted)
+}
+.palate-panel .palate-dna-row>div:first-child {
+  font-size:16px
+}
+.palate-panel .palate-dna-row strong {
+  font-size:14px
+}
+.palate-panel .wine-words {
+  margin-top:24px
+}
+.palate-panel .wine-words h4 {
+  font-size:16px;
+  font-weight:500
+}
+.palate-panel>.button {
+  margin-top:4px
+}
+.journal-screen .journal>article {
+  padding:24px 0
+}
+.journal-screen .journal>article h3 {
+  font-size:24px
+}
+.journal-screen .journal>article p {
+  font-size:15px
+}
+.journal-screen .journal-date {
+  font-size:13px
+}
+.journal-screen .journal>article .eyebrow {
+  font-size:12px
+}
+.journal-screen .empty-collection {
+  padding:40px 20px
+}
+
+[data-theme=light] .journal-screen {
+  --palate-card-top:#efe0d7;
+  --palate-card-base:#faf5ec;
+  --palate-card-edge:#d6bab0;
+  --palate-chip:#ead0c6;
+  --palate-soft:#e2ded0
+}
+
+@media(max-width:600px) {
+  .journal-screen {
+  margin-top:14px
+}
+.journal-header {
+  min-height:166px;
+  padding:24px 19px 0;
+  border-radius:12px;
+  background-size:cover; background-position:70% center
+}
+.journal-header-copy {
+  padding-bottom:22px
+}
+.journal-header-copy h1 {
+  font-size:32px
+}
+.journal-header-copy>p {
+  font-size:12px;
+  margin-bottom:8px
+}
+.journal-header-copy>span {
+  font-size:13px;
+  max-width:280px
+}
+.journal-palate-stats {
+  padding-bottom:18px
+}
+.journal-palate-stats strong {
+  font-size:25px
+}
+.journal-palate-stats>span {
+  font-size:11px
+}
+.journal-nav {
+  margin:13px 0 17px;
+  gap:1px;
+  padding:4px
+}
+.journal-nav>button {
+  font-size:14px;
+  min-height:39px
+}
+.palate-profile-link {
+  padding:14px 15px;
+  gap:10px;
+  border-radius:10px
+}
+.palate-profile-link>svg:first-child {
+  width:29px
+}
+.palate-profile-link strong {
+  font-size:23px
+}
+.palate-profile-link small {
+  font-size:13px
+}
+.palate-heatmap {
+  margin-top:21px
+}
+.palate-heatmap>header h2 {
+  font-size:24px
+}
+.palate-heatmap>header p {
+  font-size:13px;
+  margin-bottom:14px
+}
+.palate-heat-table {
+  border-spacing:3px
+}
+.palate-heat-table thead th {
+  font-size:11px;
+  padding-bottom:7px
+}
+.palate-heat-table tbody th {
+  font-size:12px;
+  padding-right:3px
+}
+.palate-heat-cell,.palate-heat-empty {
+  height:34px;
+  border-radius:4px
+}
+.palate-heat-cell {
+  font-size:12px
+}
+.palate-heat-legend {
+  gap:7px 11px;
+  padding-top:10px
+}
+.palate-heat-legend>span {
+  font-size:11px;
+  gap:4px
+}
+.palate-heat-legend i {
+  width:13px;
+  height:12px
+}
+.palate-card-grid {
+  gap:10px
+}
+.palate-tile {
+  padding:16px 13px;
+  border-radius:10px
+}
+.palate-tile h3 {
+  font-size:20px;
+  gap:7px;
+  margin-bottom:13px;
+  align-items:flex-start
+}
+.palate-tile h3>svg {
+  width:18px;
+  height:21px
+}
+.palate-tile-empty {
+  font-size:13px;
+  line-height:1.55
+}
+.palate-tile-explore>p {
+  font-size:19px
+}
+.palate-tile-explore>small {
+  font-size:12px
+}
+.palate-tile-link {
+  font-size:11px
+}
+.palate-flavour-chips {
+  gap:6px
+}
+.palate-flavour-chips button {
+  font-size:12px;
+  padding:5px 9px
+}
+.palate-top-list button {
+  font-size:13px
+}
+.palate-top-list small {
+  font-size:11px
+}
+.palate-top-list b {
+  font-size:16px
+}
+.palate-rating-columns {
+  grid-template-columns:1fr;
+  gap:22px
+}
+.palate-profile-link strong,.palate-tile h3 {
+  letter-spacing:-.02em
+}
+.palate-panel {
+  padding:22px
+}
+.palate-panel .palate-dna-row>div:first-child {
+  gap:12px
+}
+.journal-screen .journal>article h3 {
+  font-size:23px
+}
+
+}
+
+@media(max-width:350px) {
+  .journal-nav>button {
+  font-size:13px
+}
+.palate-tile h3 {
+  font-size:18px
+}
+.palate-tile {
+  padding:14px 11px
+}
+.palate-profile-link strong {
+  font-size:21px
+}
+.palate-heat-legend {
+  gap:7px 9px
+}
+
+}
+
+.journal-nav>button.active {
+  background:#753e46;
+  color:#fff0df
+}
+
+
+.palate-heat-table thead th {
+  font-family:Georgia,serif;
+  overflow-wrap:normal;
+  word-break:normal
+}
+
+@media(max-width:600px) {
+  .palate-heat-table thead th {
+  font-size:10px
+}
+
+}
+
+.journal-screen .journal>article.journal-record{display:block;margin:0;padding:22px 0 18px;border-bottom:1px solid var(--line)}
+.journal-record>header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px;color:var(--muted);font-size:12px;line-height:1.4}
+.journal-record>header>span{font-size:12px;color:var(--brass)}
+.journal-record--undone>header>span{color:var(--muted)}
+.journal-record-wine{display:flex;align-items:center;gap:15px}
+.journal-record-wine>div{min-width:0;flex:1}
+.journal-record-photo{display:block;flex-shrink:0;width:54px;height:76px;border-radius:7px;padding:0;overflow:hidden;background:var(--soft)}
+.journal-record-photo img{width:100%;height:100%;object-fit:contain}
+.journal-screen .journal .journal-record-producer{font:14px Georgia,serif;color:var(--muted);margin:0 0 5px}
+.journal-screen .journal .journal-record h3{font-size:22px;margin:0 0 9px;line-height:1.25}
+.journal-record-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 13px;color:var(--muted);font-size:12px}
+.journal-record-meta strong{font-weight:400;color:var(--brass);font-size:12px}
+.journal-screen .journal .journal-record .journal-record-notes{font-size:14px;margin:15px 0 0;line-height:1.65}
+.journal-record-count{display:block;font-size:12px;color:var(--muted);margin-top:12px}
+.journal-record-actions{display:flex;align-items:center;justify-content:flex-end;gap:16px;min-height:0}
+.journal-screen .journal .journal-record-actions .text-button{font-size:12px;min-height:32px;padding:8px 0;margin:7px 0 0;gap:6px}
+.journal-record-actions:empty{display:none}
+
+@media(max-width:1100px) {
+  .journal-header {background-size:cover}
+  .journal-header:before {background:linear-gradient(90deg,#100d0aef 0%,#100d0a91 48%,#100d0a05 95%),linear-gradient(0deg,#100d0a99,transparent 58%)}
+  .journal-header-copy {max-width:68%}
+  .journal-header-copy>span {color:#f4e8d8}
+}

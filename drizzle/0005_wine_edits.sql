@@ -1,0 +1,1 @@
+CREATE TABLE wine_edits (id TEXT PRIMARY KEY, wine_id TEXT NOT NULL REFERENCES wines(id), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, before_data TEXT NOT NULL CHECK(json_valid(before_data)), changes TEXT NOT NULL CHECK(json_valid(changes)));

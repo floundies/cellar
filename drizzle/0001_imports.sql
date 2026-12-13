@@ -1,0 +1,1 @@
+CREATE TABLE import_receipts (source_id TEXT PRIMARY KEY, wine_id TEXT NOT NULL REFERENCES wines(id), imported_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);

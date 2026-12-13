@@ -1,0 +1,72 @@
+.life-hero.evening-hero{
+  display:flex;align-items:end;min-height:clamp(185px,22vw,275px);
+  background:linear-gradient(75deg,#100907b8,transparent 63%),url('/art/evening.webp') 65% 55% / cover;
+  padding:clamp(22px,4vw,42px);margin-bottom:26px;
+}
+.evening-hero h1{font:normal clamp(36px,4.6vw,62px)/1 Georgia,serif;letter-spacing:-.045em;color:#fff1da;margin:0;max-width:6em;text-shadow:0 2px 14px #150906}
+.evening-planner{overflow-wrap:anywhere;color:var(--ink);font-size:16px;line-height:1.5}
+.evening-chat,.evening-saved,.evening-controls,.evening-edit{max-width:695px;margin:auto;scroll-margin-top:90px}
+.evening-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.evening-caption{display:flex;gap:7px;align-items:center;font-size:12px;font-weight:550;letter-spacing:.095em;text-transform:uppercase;line-height:1.5;color:var(--brass)}
+.evening-planner p{margin:6px 0 12px;white-space:pre-line;color:var(--muted);line-height:1.55}
+.evening-planner .evening-intro{font:normal clamp(24px,3vw,31px)/1.18 Georgia,serif;letter-spacing:-.025em;margin:12px 0 20px;color:var(--ink)}
+.evening-planner .evening-user{background:var(--soft);padding:12px 17px;border-radius:16px 16px 3px 16px;width:fit-content;max-width:90%;margin:16px 0 20px auto;font-size:15px;color:var(--ink)}
+.evening-planner .evening-assistant{color:var(--ink);font-size:18px;margin-bottom:16px}
+.evening-assistant .evening-caption,.evening-user .evening-caption{margin-bottom:5px}
+.evening-chat>div[aria-live] .evening-assistant .evening-caption{display:none}
+.evening-planner small{display:block;font-size:13px;color:var(--muted);line-height:1.5;margin:5px 0}
+.evening-input{background:var(--surface);padding:14px;border:1px solid color-mix(in srgb,var(--brass) 45%,transparent);border-radius:16px}
+.evening-input:focus-within{border-color:var(--brass)}
+.evening-planner .evening-input textarea{display:block;width:100%;padding:0 3px;color:var(--ink);font:inherit;line-height:1.45;background:none;border:0;outline:0;box-shadow:none;resize:vertical;min-height:75px;margin-bottom:10px}
+.evening-input textarea::placeholder{color:var(--muted)}
+.evening-planner .outline,.evening-planner .button{padding:11px 16px;min-height:44px;border-radius:30px;gap:8px}
+.evening-planner .text-button{min-height:42px;color:var(--brass);font-size:14px}
+.evening-planner .error{color:#762537;display:block}
+.evening-planner summary{cursor:pointer;padding:12px 0;color:var(--brass);font-size:15px}
+.evening-controls,.evening-saved{margin-top:24px;border-top:1px solid var(--line);padding:18px 0}
+.evening-planner h2,.evening-planner h3,.evening-planner h4{font:normal 28px/1.12 Georgia,serif;letter-spacing:-.025em;margin:0}
+.evening-plan header{border-block:1px solid var(--line);padding:23px 0;margin:0 0 30px}
+.evening-plan h2{font-size:clamp(32px,4vw,46px);margin:10px 0}
+.evening-columns{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,45px)}
+.evening-columns>*{min-width:0}
+.evening-planner h3{margin-bottom:16px}
+.evening-planner h4{font-size:23px;margin:6px 0 8px}
+.evening-course,.evening-supply>div,.evening-shop>div{padding:15px 0;border-top:1px solid var(--line)}
+.evening-supply,.evening-shop{margin-top:24px}
+.evening-link{font:inherit;display:block;width:fit-content;text-align:left;padding:4px 0;color:var(--wine);background:none;cursor:pointer;border:none;line-height:1.45}
+.evening-link:hover{text-decoration:underline}
+.evening-planner .evening-location{display:flex;align-items:baseline;gap:7px;font-size:15px;color:var(--brass);margin:4px 0}
+.evening-location svg{flex:none;transform:translateY(2px)}
+.evening-prep{background:var(--surface);border-radius:16px;padding:clamp(18px,3vw,30px);align-self:start}
+.evening-prep p{font-size:15px}
+.evening-prep ol{list-style:none;padding:0;margin:24px 0 0 5px}
+.evening-prep li{position:relative;padding:0 0 20px 22px}
+.evening-prep li:not(:last-child):before{content:'';position:absolute;top:9px;bottom:-9px;left:0;border-left:1px solid var(--line)}
+.evening-prep li:after{content:'';position:absolute;top:5px;left:-4px;width:9px;height:9px;background:var(--brass);border-radius:50%}
+.evening-prep li:last-child{padding-bottom:0}
+.evening-prep strong{display:block;margin-top:4px}
+.evening-prep li p{margin:0}
+.evening-saved>.evening-row{padding:10px 0}
+.evening-saved .evening-link{flex:1}
+.evening-saved label{font-size:14px;color:var(--muted)}
+.evening-saved input{width:auto;accent-color:var(--wine)}
+.evening-edit .life-card{display:grid;min-width:0;grid-template-columns:minmax(0,1fr)}
+.evening-edit .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.evening-edit label,.evening-edit select,.evening-edit input{min-width:0;width:100%;max-width:100%}
+@media(max-width:760px){
+  .life-hero.evening-hero{background-position:69% 53%;padding:18px;margin:8px 0 22px}
+  .evening-hero h1{font-size:clamp(32px,8.5vw,40px);max-width:5em}
+  .evening-columns{display:block}
+  .evening-prep{margin:24px 0 14px}
+  .evening-input .button,.evening-input .outline{font-size:14px;padding:10px 13px}
+  .evening-chat form small{font-size:12px}
+  .evening-edit .form-grid{gap:12px}
+}
+@media(max-width:360px){
+  .evening-edit .form-grid{grid-template-columns:1fr}
+  .evening-planner .voice-button.idle span{display:none}
+}
+
+.evening-prep{scroll-margin-top:85px}
+.evening-jump{display:none}
+@media(max-width:760px){.evening-jump{display:inline-flex}}

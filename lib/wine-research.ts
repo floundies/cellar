@@ -1,0 +1,20 @@
+import {identity,wineSchema} from './domain';
+import {researchForWine} from './evidence';
+const present=(v:any)=>v!=null&&v!==''&&(!Array.isArray(v)||v.length>0)&&!(typeof v==='string'&&/^(unknown|not specified|not recorded)[.!]?$/i.test(v));
+const specificity:Record<string,number>={none:0,style_comparable:1,same_wine_other_vintage:2,same_wine_unspecified_vintage:3,exact_wine:4};
+export function mergeResearch(previous:any,incoming:any){
+ if(!previous)return incoming;
+ const old=previous.facts??{},next={...incoming.facts},retained:string[]=[];
+ const oldPrice=old.price_low!=null&&old.price_high!=null;
+ if(oldPrice&&(next.price_low==null||(specificity[old.price_basis]??2)>(specificity[next.price_basis]??2))){for(const key of ['price_low','price_high','currency','price_kind','price_basis','price_confidence','price_bottle_size_ml','price_reason','price_source','price_url','price_availability'])next[key]=old[key]??null;next.price_researched_at=old.price_researched_at??previous.researched_at;retained.push('price');}
+ if(next.member_price_low==null&&old.member_price_low!=null&&next.currency===old.currency){next.member_price_low=old.member_price_low;next.member_price_high=old.member_price_high;next.member_price_source=old.member_price_source??old.price_source;next.member_price_url=old.member_price_url??old.price_url;next.member_price_researched_at=old.member_price_researched_at??previous.researched_at;next.member_price_basis=old.member_price_basis??old.price_basis;retained.push('member_price');}
+ if(next.window_start==null&&old.window_start!=null){for(const key of ['window_start','window_end','window_kind','window_source','window_url'])next[key]=old[key]??null;retained.push('research_window');}
+ const ratings=[...(next.ratings??[]),...(old.ratings??[])];next.ratings=ratings.filter((r,i)=>i===ratings.findIndex(x=>x.source_url===r.source_url&&x.rating_type===r.rating_type&&x.value===r.value&&x.scale===r.scale&&x.vintage===r.vintage)).slice(0,20);
+ const previousProfile=previous.profile??old.profile,newProfile=incoming.profile??next.profile;let profile=newProfile??previousProfile;
+ if(previousProfile&&newProfile){profile={...previousProfile};for(const [key,v] of Object.entries(newProfile)){if(key==='basis'||key==='source_urls')continue;if(!present(v))continue;if(previousProfile.basis==='sourced'&&newProfile.basis!=='sourced'&&present(previousProfile[key])){retained.push('profile.'+key);continue;}profile[key]=v;}profile.basis=previousProfile.basis===newProfile.basis?newProfile.basis:'mixed';profile.source_urls=[...new Set([...(newProfile.source_urls??[]),...(previousProfile.source_urls??[])])].slice(0,12);}
+ next.profile=profile;return {...incoming,facts:next,profile,source_urls:[...new Set([...(incoming.source_urls??[]),...(previous.source_urls??[])])].slice(0,60),researched_topics:[...new Set([...(incoming.researched_topics??[]),...(previous.researched_topics??[])])].slice(0,20),retained_fields:retained};
+}
+export async function saveResearch(db:D1Database,id:string,expectedIdentity:string,incoming:any){
+ const row=await db.prepare('SELECT data FROM wines WHERE id=?').bind(id).first<{data:string}>();if(!row)throw Error('Wine not found');const current=wineSchema.parse(JSON.parse(row.data));if(identity(current)!==expectedIdentity)throw Error('The wine identity changed during research. Its saved facts were left unchanged.');const research=mergeResearch(researchForWine(current),incoming);const changes=JSON.stringify({kind:'wine_research',topic:incoming.researched_topics?.[0]??'general',source_urls:incoming.source_urls,researched_at:incoming.researched_at});
+ const result=await db.batch([db.prepare('INSERT INTO wine_edits(id,wine_id,before_data,changes) SELECT ?,id,data,? FROM wines WHERE id=? AND data=?').bind(crypto.randomUUID(),changes,id,row.data),db.prepare("UPDATE wines SET data=json_set(data,'$.sourceMetadata.research',json(?)) WHERE id=? AND data=? AND changes()=1").bind(JSON.stringify(research),id,row.data)]);if(!result[1].meta.changes)throw Error('The wine changed while saving research. No owner edits were overwritten.');return research;
+}

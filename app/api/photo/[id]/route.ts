@@ -1,0 +1,9 @@
+// Private handlers. Authentication and same-origin checks run in worker/index.ts before dispatch.
+import { env } from 'cloudflare:workers';
+export async function GET(_req:Request,{params}: {params:Promise<{id:string}>}){const {id}=await params;const o=await env.BUCKET.get(id);if(!o)return new Response('Not found',{status:404});return new Response(o.body,{headers:{'Content-Type':o.httpMetadata?.contentType??'image/jpeg','Cache-Control':'private,no-store','X-Content-Type-Options':'nosniff'}});}
+export async function POST(req:Request,{params}: {params:Promise<{id:string}>}){if(req.headers.get('origin')!==new URL(req.url).origin)return new Response('Forbidden',{status:403});const {id}=await params;
+ const w=await env.DB.prepare('SELECT id FROM wines WHERE id=?').bind(id).first();if(!w)return new Response('Wine not found',{status:404});
+ if(Number(req.headers.get('content-length')??0)>6000000)return new Response('Photo must be under 6 MB',{status:413});
+ const reader=req.body?.getReader();if(!reader)return new Response('Photo required',{status:400});let size=0;const chunks:Uint8Array[]=[];while(true){const r=await reader.read();if(r.done)break;size+=r.value.length;if(size>6000000){await reader.cancel();return new Response('Photo must be under 6 MB',{status:413});}chunks.push(r.value);}
+ const bytes=new Uint8Array(size);let off=0;for(const c of chunks){bytes.set(c,off);off+=c.length;}const jpeg=bytes[0]===255&&bytes[1]===216&&bytes[2]===255;const png=[137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v);if(!jpeg&&!png)return new Response('Use a JPEG or PNG photo',{status:415});
+ const key=crypto.randomUUID();await env.BUCKET.put(key,bytes,{httpMetadata:{contentType:jpeg?'image/jpeg':'image/png'}});await env.DB.prepare('UPDATE wines SET photo=? WHERE id=?').bind(key,id).run();return Response.json({ok:true});}

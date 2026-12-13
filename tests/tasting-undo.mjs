@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import { isolatedDB, seed } from './sommelier-fixture.mjs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import ts from 'typescript';
+
+const { db, sql } = isolatedDB();
+const { change, inventory, undo } = await import('../work/sommelier-tests/store.mjs');
+const { rateEvent } = await import('../work/sommelier-tests/storage.mjs');
+const { tasteProfile } = await import('../work/sommelier-tests/taste.mjs');
+const { wineSchema } = await import('../work/sommelier-tests/domain.mjs');
+const editor = ts.transpileModule(readFileSync('lib/edit-wine.ts', 'utf8'), {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 }
+}).outputText.replaceAll("'./domain'", "'./domain.mjs'").replaceAll("'./presentation'", "'./presentation.mjs'");
+writeFileSync('work/sommelier-tests/edit-wine.mjs', editor);
+const { editWine } = await import('../work/sommelier-tests/edit-wine.mjs');
+const id = crypto.randomUUID();
+await seed(sql, [{ ...wineSchema.parse({ name: 'Undo fixture', personalRating: 3.5, quantity: 2 }), id }]);
+const wine = async () => (await inventory(db))[0];
+const event = () => sql.prepare("SELECT * FROM events WHERE kind='drink' AND undone=0").get();
+const drink = (version, rating) => change(db, {id, version, rating, kind:'drink', amount:1});
+const results = await Promise.allSettled([drink(0,4.5),drink(0,1)]);
+assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
+assert.equal((await wine()).personalRating, event().rating);
+assert.equal((await wine()).quantity, 1);
+const first = event().id;
+await rateEvent(db, {id:first, rating:4.9});
+await undo(db, first);
+assert.equal((await wine()).personalRating, 3.5);
+assert.equal((await wine()).quantity, 2);
+assert.equal(tasteProfile(await inventory(db),sql.prepare('SELECT * FROM events').all(),{}).ratingCount,1);
+await assert.rejects(rateEvent(db,{id:first,rating:5}), /consumed/);
+await drink(2,null);
+await rateEvent(db, {id:event().id,rating:1.5});
+await editWine(db,id,{ editRevision:(await wine()).editRevision, personalRating:4.2 });
+await undo(db,event().id);
+assert.equal((await wine()).personalRating,4.2);
+await editWine(db,id,{ editRevision:(await wine()).editRevision, personalRating:null });
+await drink(4,5);
+await undo(db,event().id);
+assert.equal((await wine()).personalRating,null);
+console.log('Passed conflicting ratings, re-rating, undo, stale tasting, manual correction and null rating.');

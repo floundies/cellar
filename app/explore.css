@@ -1,0 +1,76 @@
+/* Four ways to choose. The camera is within thumb reach on a phone. */
+.help-me-choose .choice-modes {grid-template-columns:repeat(2,minmax(0,1fr));max-width:920px}
+.help-me-choose .choice-mode {min-height:132px;flex-direction:row;align-items:center;gap:18px}
+.choice-mode svg {flex:none}
+.choice-mode[data-mode="explore"] {border-color:var(--brass);background:linear-gradient(120deg,#843b481c,transparent),var(--surface)}
+.choice-mode:hover {background-color:var(--soft)}
+.explore-context,.explore-form,.explore-results {max-width:720px}
+.explore-context>strong {font-size:2rem;letter-spacing:-.035em}
+.explore-camera {
+  padding:32px;border-radius:16px;overflow:hidden;color:#fff1d9;
+  background:linear-gradient(95deg,#100b07f0,#1a1109af 57%,#1a110921),url('/art/stone-cellar.webp') center 42% / cover;
+}
+.explore-camera h2 {color:inherit;font-size:2rem;margin-bottom:10px}
+.explore-camera .choice-photo-hint {color:#f1e5cf;max-width:36ch;font-size:1rem;margin:0 0 22px}
+.explore-camera .choice-photo-actions {gap:12px}
+.explore-camera .choice-photo-actions button {color:#fff1d9;cursor:pointer;min-height:48px;font-size:1rem;display:inline-flex;align-items:center;gap:8px}
+.explore-camera .choice-photo-actions .outline {background:#faebd1;border:0;color:#302014;border-radius:10px}
+.explore-camera .choice-photos>div {width:82px;height:100px}
+.explore-form .choice-paste {margin:12px 0}
+.explore-form .choice-paste summary,.explore-source summary {cursor:pointer;line-height:1.5;padding:11px 0}
+.explore-form .research-option {display:flex;align-items:start;gap:12px;color:var(--ink);font-size:1rem;margin:0 0 22px;cursor:pointer}
+.research-option input {appearance:auto;width:20px;height:20px;flex:none;accent-color:#904554;margin:1px 0}
+.research-option small,.explore-caption,.explore-form .choice-budget-note,.explore-results small {display:block;font-size:.875rem;line-height:1.5;color:var(--muted)}
+.research-option small {margin-top:4px}
+.explore-form .choice-submit {width:100%;min-height:50px;font-size:1rem}
+.explore-caption {margin:18px 0 8px}
+.explore-form .choice-budget-note {margin-top:6px}
+.explore-form .choice-budget-note .text-button {font-size:.875rem}
+.explore-results {overflow-wrap:anywhere}
+.explore-results>h2 {font-size:clamp(2rem,4vw,3rem);margin:12px 0}
+.explore-summary {line-height:1.55;margin:0;text-wrap:pretty}
+.explore-jump {font-size:.875rem;text-align:left;justify-content:flex-start}
+.explore-wine {padding:25px 0;border-bottom:1px solid var(--line);scroll-margin-top:12px}
+.explore-wine>h3 {font-size:1.75rem;margin:0 0 22px}
+.explore-label {display:flex;align-items:center;gap:20px;margin-bottom:18px}
+.explore-label>div {min-width:0}
+.explore-label strong {display:block;color:var(--forest);font-weight:500;font-size:.94rem;margin-bottom:7px}
+.explore-label h3 {margin:4px 0 8px;font:1.75rem/1.1 Georgia,serif;text-wrap:balance;letter-spacing:-.025em}
+.explore-label .choice-no-photo,.explore-label .choice-evidence-photo {width:22%;height:auto;aspect-ratio:3/4}
+.explore-label .explore-location {display:flex;gap:4px;margin-top:6px;color:var(--brass)}
+.explore-label svg,.explore-jump svg {flex:none}
+.explore-wine>p,.explore-source p {font-size:1rem;line-height:1.55;margin:10px 0;text-wrap:pretty;color:var(--muted)}
+.explore-wine b {display:block;color:var(--ink);font-weight:500;margin-bottom:2px}
+.explore-results .explore-warning {font-size:.9rem;line-height:1.55;color:var(--brass);margin:14px 0}
+.explore-source {margin-top:14px;border-top:1px solid var(--line);font-size:.94rem}
+.explore-source summary {color:var(--brass)}
+.explore-source summary span {float:right;color:var(--muted);font-size:.85rem}
+.explore-source a {display:inline-flex;align-items:center;gap:6px;color:var(--brass);text-decoration:underline;min-height:44px}
+.explore-source .error {color:#ffe3d6}
+.explore-actions,.explore-again {display:flex;align-items:baseline;gap:10px 20px;flex-wrap:wrap;margin-top:12px}
+.explore-actions .choice-save,.explore-actions .recommendation-feedback {margin:0}
+.explore-actions .recommendation-feedback {border:none;padding:0;flex:1}
+.explore-actions .recommendation-feedback[open] {flex:1 0 100%}
+.explore-actions .recommendation-feedback>summary {padding:11px 0;min-height:44px}
+.explore-again {margin:24px 0}
+@media(max-width:760px) {
+  .help-me-choose .page-head {padding-top:12px}
+  .help-me-choose .choice-modes {gap:10px}
+  .help-me-choose .choice-mode {flex-direction:column;align-items:start;gap:14px;padding:16px 13px;min-height:0}
+  .choice-mode strong {font-size:1.3rem;letter-spacing:-.025em}
+  .choice-mode small {font-size:.875rem;line-height:1.4}
+  .explore-camera {padding:22px 16px;background-image:linear-gradient(95deg,#100b07ec,#1a110980),url('/art/stone-cellar.webp')}
+  .explore-camera .choice-photo-actions button {font-size:.9rem;gap:6px;padding-inline:8px}
+  .explore-camera .choice-photo-actions {gap:4px;justify-content:space-between}
+  .explore-label {gap:14px}
+  .explore-label h3 {font-size:1.45rem}
+  .explore-label .choice-no-photo,.explore-label .choice-evidence-photo {width:27%}
+  .explore-again {flex-direction:column-reverse;align-items:stretch}
+}
+@media(max-width:370px) {
+  .help-me-choose .choice-mode {padding:12px 10px}
+  .choice-mode strong {font-size:1.18rem}
+  .explore-camera .choice-photo-actions button {padding-inline:6px;font-size:.875rem}
+  .explore-actions {gap:8px}
+  .explore-actions .choice-save {padding-inline:10px}
+}
