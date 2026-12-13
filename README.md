@@ -1,10 +1,20 @@
 # Cellar
 
-![A table set for dinner](public/art/evening.webp)
+A private wine cellar for one household. Find a bottle by its rack and shelf, remember what you loved, and plan dinner around wines you already own.
 
-A private wine cellar for one household. Find the bottle behind the other bottles, keep track of what you loved, and plan dinner around the wines you already own.
+[Install with an agent](#ask-an-agent-to-install-it) · [Run locally](#run-locally-yourself) · [Set up ChatGPT Sites](SITES.md)
 
-**One installation per household.** Start with an empty collection and your own storage. Choose where you want it to run.
+![Cellar on desktop showing a Mendoza vineyard, tonight’s Bandol Rosé in the kitchen fridge, and the drinking windows for 34 bottles](docs/screenshots/overview.webp)
+
+<p align="center">
+  <img src="docs/screenshots/tonight.webp" width="32%" alt="Tonight’s wine, a suggested pairing and its exact fridge location beneath the hills of Tuscany">
+  <img src="docs/screenshots/racks.webp" width="32%" alt="Dining room rack with vintages and bottle positions arranged by shelf and slot">
+  <img src="docs/screenshots/journal.webp" width="32%" alt="Wine journal with a five-star Etna Rosso and tasting notes from dinner">
+</p>
+
+## Choose where Cellar runs
+
+Each installation starts with an empty collection and its own storage.
 
 | I want to… | Choose | Sign in with |
 | --- | --- | --- |
@@ -48,4 +58,4 @@ Anyone who knows a local or Cloudflare owner key has full access to that install
 
 ## License and credits
 
-The original project code is available under the [MIT license](LICENSE). The bundled editorial scenes were created with image generation for this project. The outline map uses [Natural Earth public-domain data](https://www.naturalearthdata.com/about/terms-of-use/). Icons come from [Lucide](https://lucide.dev/license). Dependencies retain their respective licenses. Linked wine references, trademarks, and any media you import belong to their respective owners.
+The original project code is available under the [MIT license](LICENSE). The editorial scenes and featured bottle photograph were created with image generation for this project. The outline map uses [Natural Earth public-domain data](https://www.naturalearthdata.com/about/terms-of-use/). Icons come from [Lucide](https://lucide.dev/license). Dependencies retain their respective licenses. Linked wine references, trademarks, and any media you import belong to their respective owners.

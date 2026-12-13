@@ -39,6 +39,10 @@ The Sites test builds a disposable Worker with synthetic identity and an in-memo
 
 The repository checks run with read-only GitHub permissions and no production credentials. Never add a deployment token to a pull request workflow. Keep integration tests offline and use explicit opt-in for any new paid provider tests.
 
+## README screenshots
+
+Capture the real app in a disposable local installation with invented wine records and notes. Keep the browser frame, URLs, accounts, keys and real photographs out of the images. Review the full frame, strip metadata and save WebP files in docs/screenshots. Only the four gallery filenames are allowed by the release check. Keep screenshots outside public so they stay out of the app bundle.
+
 ## Before a release
 
 Review the exact tracked files and commit author details. Use a separate private installation for personal data. Check source history with an independent secret scanner, review artwork and sample data, confirm reuse rights, and check that the installation guide works on a new machine. The built-in release check catches common cases and is not a complete secrets audit. Enable private vulnerability reporting, push protection and dependency alerts in repository settings where available. Keep personal configuration and data out of screenshots and issues.
