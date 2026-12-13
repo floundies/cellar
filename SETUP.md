@@ -5,18 +5,16 @@ Use **one private installation per household**. Start locally to see how the app
 ## On your computer
 
 1. Install Node.js 22.19 or newer with npm. Use a private folder outside a shared drive. Open a terminal at the folder containing package.json. If you have an existing cellar here, follow the upgrade steps below first.
-2. Run the following commands in order.
+2. Run this command from the project folder.
 
    ```sh
-   npm ci --ignore-scripts
-   npm run setup
-   npm start
+   npm run local
    ```
 
 3. Open [127.0.0.1:8787](http://127.0.0.1:8787) **on that computer**. Open `.dev.vars` privately using a local text editor. Copy only the 64 characters after `CELLAR_OWNER_KEY=` into the form. Save the key in a password manager. Do not post it in chat or put it in a URL.
 4. Choose **Add wine** to enter your first bottle. In **Cellar**, create your storage and tap a slot to assign a bottle. **Settings** includes backups, import and AI limits.
 
-The setup command builds static files and applies any pending local migrations. It preserves an existing valid owner key. Local data lives under `.wrangler/state/`. Stop with Ctrl+C. Start again with `npm start`. Keep using the same project directory. Avoid mixing localhost and 127.0.0.1, which have different cookies.
+On first use, npm downloads the locked dependencies with package install scripts disabled. The installer builds the app, applies pending migrations locally and verifies the sign-in page and anonymous access denial. Wait for “sign-in verified”. If the port is taken, set the environment variable CELLAR_PORT to another free port between 1024 and 65535 for both install and restart. Use the address printed by Cellar. It preserves an existing valid owner key. Local data lives under `.wrangler/state/`. Stop with Ctrl+C. Start again with `npm start`. Keep using the same project directory. Avoid mixing localhost and 127.0.0.1, which have different cookies.
 
 If the local configuration is incomplete, protect the existing file before editing. It needs a line with CELLAR_OWNER_KEY followed by an equals sign and exactly 64 random lowercase hexadecimal digits. A fresh install generates this for you. Never copy the illustrative empty value from .env.example over a working configuration.
 
@@ -28,7 +26,11 @@ Inventory, storage, journaling and manual planning work without AI. For label re
 2. Check that the selected models are available to your project. Optional server settings `CELLAR_TEXT_MODEL`, `CELLAR_VISION_MODEL` and `CELLAR_VOICE_MODEL` override the defaults. Text and vision use the Responses API with structured output. Research uses web search and the sommelier uses tools. Voice uses the audio transcription API. A model with different capabilities may require code changes.
 3. Set your own daily and monthly limits in Settings only when ready. Zero in either field blocks new billable actions. Reservations use UTC boundaries and estimate costs. Confirm actual charges with your provider.
 
-## Optional private access from a phone
+## Recommended hosting for phone access
+
+For a private Site with ChatGPT sign-in, see [SITES.md](SITES.md). Keep this separate from the local folder. Each copy has independent data. Moving a backup is a one-time transfer.
+
+## Optional Cloudflare hosting
 
 For access across devices, use your own [Cloudflare account](https://developers.cloudflare.com/workers/get-started/guide/). This path creates real resources and can incur charges. R2 must be available in your account. Decide whether to proceed before running cloud commands. Never forward the local development port or publish the dist directory separately.
 
@@ -76,6 +78,6 @@ See [D1 migrations](https://developers.cloudflare.com/d1/reference/migrations/),
 
 - Download a complete backup from **Settings** before every upgrade. Protect the ZIP like the original data. Keep it outside the working folder. Make a second copy in secure storage. The current archive limit is 64 MB. Confirm it downloaded successfully.
 - To move, restore the ZIP in a new empty instance before adding wines or storage. Confirm bottle counts, locations, photographs and journal entries. Configure secrets and limits separately. Inventory CSV import adds quantities and is not a full restore.
-- For a local upgrade, keep .dev.vars and .wrangler/state intact. Review changes, update the source in the same directory, then repeat the three local commands. Do not remove the original instance before verifying its replacement.
-- For hosted upgrades, keep the same owner configuration and resource IDs. Back up, review migrations, run remote migrations against the intended database, rebuild and dry-run. Deploy with the same config **without** --secrets-file for routine updates. This avoids overwriting a rotated secret with an older value. Check the current settings after deploying.
+- For a local upgrade, keep .dev.vars and .wrangler/state intact. Review changes, update the source in the same directory, then run `npm ci --ignore-scripts` and `npm run local`. The installer reuses installed dependencies on later runs, so refresh them explicitly when upgrading. Do not remove the original instance before verifying its replacement.
+- For Cloudflare upgrades, keep the same owner configuration and resource IDs. Back up, review migrations, run remote migrations against the intended database, rebuild and dry-run. Deploy with the same config **without** --secrets-file for routine updates. This avoids overwriting a rotated secret with an older value. Check the current settings after deploying.
 - A lost local folder can mean a lost local database. A lost key can be rotated without deleting the database. See [SECURITY.md](SECURITY.md).

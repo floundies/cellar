@@ -5,5 +5,5 @@ export default defineConfig({
   plugins: [{name:'worker-only', configureServer(){throw Error('Use npm start to run Cellar behind owner sign-in.')},
     configurePreviewServer(){throw Error('Use npm start to run the Worker.')}}],
   envDir:false,
-  build:{outDir:'dist',sourcemap:false}
+  build:{outDir:'dist/client',sourcemap:false}
 });

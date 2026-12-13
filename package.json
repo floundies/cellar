@@ -1,6 +1,6 @@
 {
   "name": "cellar-community",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -9,7 +9,10 @@
   },
   "scripts": {
     "setup": "node scripts/setup.mjs",
-    "build": "vite build",
+    "local": "node scripts/start.mjs --install",
+    "build": "node scripts/build.mjs",
+    "configure:sites": "node scripts/configure-sites.mjs",
+    "test:sites": "node scripts/verify-sites.mjs",
     "start": "node scripts/start.mjs",
     "check": "tsc --noEmit",
     "test": "node scripts/test.mjs",
@@ -31,6 +34,7 @@
     "@types/node": "22.19.19",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
+    "esbuild": "0.28.2",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
     "vite": "8.4.2",

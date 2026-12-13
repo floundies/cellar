@@ -29,8 +29,6 @@ export async function session(req:Request,env:Cloudflare.Env):Promise<Response|n
   if(!secure&&!['127.0.0.1','localhost','[::1]'].includes(url.hostname))return new Response('HTTPS required',{status:403});
   if(!validKey(env.CELLAR_OWNER_KEY))return new Response('Owner key is not configured.',{status:503});
   const key=env.CELLAR_OWNER_KEY!;
-  if(req.method!=='GET'&&req.method!=='HEAD'&&req.headers.get('Origin')!==url.origin)
-    return new Response('Forbidden',{status:403});
   const name=cookie(secure)+'=';
   const token=req.headers.get('cookie')?.split(';').map(s=>s.trim()).find(v=>v.startsWith(name))?.slice(name.length);
   const now=Math.floor(Date.now()/1000);

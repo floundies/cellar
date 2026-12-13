@@ -10,7 +10,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import assert from 'node:assert/strict';
 
 const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>/^(PATH|HOME|USER|TMPDIR|TEMP|TMP|SystemRoot|COMSPEC|LANG|NODE_EXTRA_CA_CERTS)$/i.test(k)));
-Object.assign(env,{CI:'true',WRANGLER_SEND_METRICS:'false'});
+Object.assign(env,{CI:'true',WRANGLER_SEND_METRICS:'false',X_LOCAL_EXPLORER:'false',X_LOCAL_OBSERVABILITY:'false'});
 const roots=[],workers=new Set();
 const fixture='Sample vineyard';
 async function instance(){
@@ -41,7 +41,7 @@ async function serve({cwd}){
   const append=b=>{log=(log+b).slice(-1300)};
   child.stdout.on('data',append);child.stderr.on('data',append);
   const request=(path,cookie='',body,origin=base)=>fetch(base+path,{redirect:'manual',method:body===undefined?'GET':'POST',
-    headers:{Cookie:cookie,...(body===undefined?{}:{Origin:origin,'Content-Type':typeof body==='string'?'application/x-www-form-urlencoded':'application/json'})},
+    headers:{Cookie:cookie,'oai-authenticated-user-id':'fake','oai-authenticated-user-email':['fake','example.test'].join('@'),...(body===undefined?{}:{Origin:origin,'Content-Type':typeof body==='string'?'application/x-www-form-urlencoded':'application/json'})},
     body:typeof body==='string'||Buffer.isBuffer(body)?body:JSON.stringify(body),signal:AbortSignal.timeout(5000)});
   for(let i=0;i<140&&child.exitCode===null;i++){
     try{const r=await request('/');await r.text();return request}catch{await delay(150)}
@@ -65,6 +65,7 @@ try{
   const one=await instance();
   const a=await serve(one);
   assert.match(await (await a('/')).text(),/Owner key/);
+  assert.equal((await a('/cdn-cgi/local/explorer/api')).status,401);
   for(const path of ['/api/cellar','/api/backup','/api/photo/example','/api/assets','/api/voice'])
     for(const body of [undefined,{}])assert.equal((await a(path,'',body)).status,401);
   assert.equal((await a('/signin','','key=wrong')).status,401);

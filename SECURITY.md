@@ -1,10 +1,12 @@
 # Security and privacy
 
-Cellar has one owner per installation. Each installation has a private D1 database, private R2 storage and an independently generated 256-bit owner key. Local development uses emulated storage. Do not enable public bucket access.
+Cellar has one owner per installation. Each installation has a private D1 database and private R2 storage. Local and standalone Cloudflare installations use independently generated 256-bit owner keys. Local development uses emulated storage. Do not enable public bucket access.
 
 ## Sign-in and recovery
 
-Sign-in accepts only the owner key. The browser receives a seven-day HttpOnly, SameSite=Strict session cookie, marked Secure on HTTPS. The Worker stores a digest tied to that key. Signing out revokes the current session. Changing the owner key invalidates previous sessions. Sessions and secrets are excluded from app backups. Do not rely on a shared browser to protect an unattended account.
+**ChatGPT Sites** requires a dedicated owner-only Site. The Sites gateway handles sign-in. Before first access, the server checks a digest of the policy owner's email, then pins the Site-specific user ID by digest in D1. The owner binding stays outside backups. Treat digests as private. Do not widen the audience, grant project access or run the Sites entry point on a host where clients can set the identity headers. Never reset the binding to work around a sign-in problem.
+
+**Local and Cloudflare** sign-in accepts only the owner key. The browser receives a seven-day HttpOnly, SameSite=Strict session cookie, marked Secure on HTTPS. The Worker stores a digest tied to that key. Signing out revokes the current session. Changing the owner key invalidates previous sessions. Sessions and secrets are excluded from app backups. Do not rely on a shared browser to protect an unattended account.
 
 The local server is for a trusted computer on loopback. Keep .dev.vars private and protect the computer and backups with disk encryption. For hosted use keep the Worker behind HTTPS, set provider usage alerts, and consider an additional gate such as Cloudflare Access and request rate limits. The internet-facing login still consumes resources. Never share a single installation with unrelated households.
 

@@ -4,25 +4,35 @@
 
 A private wine cellar for one household. Find the bottle behind the other bottles, keep track of what you loved, and plan dinner around the wines you already own.
 
-**You run your own copy.** Get started on a computer with Node.js and npm. A local installation needs no cloud account, AI key, or paid subscription. For access away from home, you can deploy a separate instance in your own Cloudflare account.
+**One installation per household.** Start with an empty collection and your own storage. Choose where you want it to run.
 
-## Let an agent set it up
+| I want to… | Choose | Sign in with |
+| --- | --- | --- |
+| Use my own computer | [Local install](SETUP.md) | A private key generated on that computer |
+| Use my phone and laptop from anywhere | [ChatGPT Sites](SITES.md), our recommended hosted option when available | My ChatGPT account on my own private Site |
+| Manage hosting myself | [My own Cloudflare account](SETUP.md#optional-cloudflare-hosting) | A separate hosted owner key |
 
-Give a coding agent a checkout of this repository and the following request.
+## Ask an agent to install it
 
-> Read AGENTS.md and SETUP.md. Install Cellar in a new private folder on my computer. Start with local storage, no AI key and zero spending limits. Verify sign-in is required. Give me the local URL and tell me how to find the owner key without showing it in chat. Stop before creating cloud resources or publishing anything.
+Copy this repository’s GitHub URL. Give Codex, Claude Code or another coding agent running **on your computer** this request, replacing the bracketed text with the URL.
 
-## Or run it yourself
+> Install Cellar from [GitHub URL] locally on my computer for my own use. Read AGENTS.md, start it and verify sign-in. Keep my data private and leave AI off.
 
-Use Node.js 22.19 or newer and npm in the project folder.
+An agent with terminal access can do the setup. A chat-only assistant can walk you through it. A remote coding sandbox installs on its own machine. For the hosted option, ask a Sites-enabled agent to follow [SITES.md](SITES.md) for a new owner-only Site instead.
+
+**Planning to customize Cellar?** We recommend [forking the repository](https://docs.github.com/en/get-started/quickstart/fork-a-repo) so you can propose changes back through a [pull request](CONTRIBUTING.md). A fork of public code is public too. Keep your records, photos and secrets out of Git. You can install locally without a fork, GitHub account, ChatGPT account or paid AI key.
+
+## Run locally yourself
+
+Use Node.js 22.19 or newer and npm in a fresh copy of this project.
 
 ```sh
-npm ci --ignore-scripts
-npm run setup
-npm start
+npm run local
 ```
 
-Visit [Cellar on this computer](http://127.0.0.1:8787). Open the new hidden file `.dev.vars` privately in a text editor and copy just the value after `CELLAR_OWNER_KEY=` into the sign-in form. Save it in a password manager. Leave the terminal running while using the app.
+Visit [Cellar on this computer](http://127.0.0.1:8787). Open the new hidden file `.dev.vars` privately in a text editor and copy just the value after `CELLAR_OWNER_KEY=` into the sign-in form. Save it in a password manager. Leave the terminal running while using the app. Stop with Ctrl+C and restart with `npm start`.
+
+## Inside Cellar
 
 - **Add a bottle** by hand or import your own inventory. The collection starts empty.
 - **Cellar** opens to racks and fridges. Choose a starter layout or enter your own dimensions. Switch to Bottles to search.
@@ -34,7 +44,7 @@ Visit [Cellar on this computer](http://127.0.0.1:8787). Open the new hidden file
 
 [Installation, hosting and upgrades](SETUP.md) · [Agent instructions](AGENTS.md) · [Privacy and reporting](SECURITY.md) · [Technical notes](CONTRIBUTING.md)
 
-This is a single-owner app. Anyone who knows an installation’s owner key has full access. Give friends their own copies with new keys and separate storage. Never send a working folder that contains your secrets or wine data.
+Anyone who knows a local or Cloudflare owner key has full access to that installation. Give friends the repository link so they can create their own copies. Never send a working folder that contains your secrets or wine data.
 
 ## License and credits
 

@@ -24,4 +24,5 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run package:worker
+      - run: npm run test:sites
       - run: npm run test:install

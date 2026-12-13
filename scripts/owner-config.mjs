@@ -1,6 +1,8 @@
+import {requireStandalone} from './tools.mjs';
 // Prepare a separate account's bindings without making any remote call.
 import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {randomBytes} from 'node:crypto';
+requireStandalone();
 const [worker,db,id,bucket]=process.argv.slice(2);
 const valid=s=>typeof s==='string'&&/^[a-z][a-z0-9-]{1,60}[a-z0-9]$/.test(s)&&!s.startsWith('cellar-local');
 if(![worker,db,bucket].every(valid)||!(/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id)))
