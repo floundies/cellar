@@ -1,4 +1,5 @@
 // Private handlers. Authentication and same-origin checks run in worker/index.ts before dispatch.
+import {finishSetup} from '../../../lib/onboarding';
 import {researchPalate} from '../../../lib/palate-research';
 import {lifeRecords,saveLifeRecord,capturePalate,snapshotSchema} from '../../../lib/cellar-life';
 import {suggestDinner,planEvening} from '../../../lib/dinner-planner';
@@ -31,6 +32,7 @@ export async function POST(req:Request){try{if(req.headers.get('origin')!==new U
  const capture=async()=>capturePalate(env.DB,await inventory(env.DB),(await env.DB.prepare("SELECT * FROM events WHERE kind='drink' ORDER BY rowid DESC").all<any>()).results);
  const captureAfterMutation=async()=>{try{await capture()}catch{console.error('Palate snapshot could not be recorded after a saved change.')}};
  switch(a.action){
+ case 'finishSetup': await finishSetup(env.DB,a.setup);break;
  case 'lifeData': {await capture();return json({records:await lifeRecords(env.DB),snapshots:(await env.DB.prepare('SELECT * FROM palate_snapshots ORDER BY rowid').all<any>()).results.map(r=>({id:r.id,data:snapshotSchema.parse(JSON.parse(r.data)),createdAt:r.created_at})),events:(await env.DB.prepare('SELECT * FROM events ORDER BY rowid DESC').all()).results});}
  case 'saveLifeRecord': return json(await saveLifeRecord(env.DB,a.record,await inventory(env.DB),(await env.DB.prepare('SELECT * FROM events').all()).results));
  case 'planEvening': return json(await planEvening(env,a.turn));

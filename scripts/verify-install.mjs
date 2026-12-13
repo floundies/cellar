@@ -126,6 +126,25 @@ try{
   writeFileSync(join(two.cwd,'.dev.vars'),'CELLAR_OWNER_KEY=\n');
   const unconfigured=await serve(two);
   assert.equal((await unconfigured('/api/cellar',other)).status,503);
+  await stop();
+  const third=await instance();
+  const c=await serve(third);
+  const firstLogin=await login(c,third.key);
+  const setup={action:'finishSetup',setup:{
+    requestId:crypto.randomUUID(),revision:0,previousTastes:null,tastes:{body:'full'},
+    newUnits:[{kind:'fridge',name:'Kitchen',shelves:4,slots:3,temperature:50}],
+    wine:{name:'First bottle',producer:'',vintage:null,type:'White'},spot:{index:0,shelf:2,slot:3}
+  }};
+  assert.equal((await c('/api/cellar','',setup)).status,401);
+  assert.equal((await c('/api/cellar',firstLogin,setup,'https://invalid.example')).status,403);
+  assert.equal((await c('/api/cellar',firstLogin,setup)).status,200);
+  assert.equal((await c('/api/cellar',firstLogin,setup)).status,200);
+  const onboarded=await (await c('/api/cellar',firstLogin)).json();
+  assert.deepEqual([onboarded.wines.length,onboarded.wines[0].quantity,onboarded.units.length,onboarded.placements.length],[1,1,1,1]);
+  assert.deepEqual([onboarded.placements[0].shelf,onboarded.placements[0].slot,onboarded.tasteProfile.preferences.body],[2,3,'full']);
+  assert.deepEqual([onboarded.settings.daily,onboarded.settings.monthly,onboarded.aiConfigured],[0,0,false]);
+  assert.equal(onboarded.settings.onboarding_id,setup.setup.requestId);
+  console.log('Passed authenticated first-run setup, exact placement, taste and duplicate submit checks.');
   console.log('Passed two independent installations, repeat setup, login, origin checks, logout, inventory, storage, isolated photos, backup and restore, and missing-key denial.');
 }finally{
   await stop();

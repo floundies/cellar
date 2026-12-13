@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import ts from 'typescript';
+import {isolatedDB,modules} from './sommelier-fixture.mjs';
+let code=ts.transpileModule(readFileSync('lib/onboarding.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
+for(const name of modules)code=code.replaceAll("'./"+name+"'","'./"+name+".mjs'");
+writeFileSync('work/sommelier-tests/onboarding.mjs',code);
+const {finishSetup}=await import('../work/sommelier-tests/onboarding.mjs');
+const {initializeStorage,storageLayout}=await import('../work/sommelier-tests/storage.mjs');
+function fresh(){
+ const env=isolatedDB();
+ env.sql.exec(readFileSync('drizzle/0012_onboarding.sql','utf8'));
+ return env;
+}
+const rack={name:'Oak',kind:'rack',shelves:3,slots:4,temperature:null};
+const fridge={name:'Kitchen',kind:'fridge',shelves:5,slots:3,temperature:48};
+const base={requestId:crypto.randomUUID(),revision:0,newUnits:[fridge],wine:{name:'First red',type:'Red',vintage:2020,producer:''},
+  spot:{index:0,shelf:2,slot:3},tastes:{body:'full'},previousTastes:null};
+const {db,sql}=fresh();
+const count=name=>sql.prepare('SELECT COUNT(*) n FROM '+name).get().n;
+for(const invalid of [{newUnits:[rack,rack]},{spot:{index:0,shelf:7,slot:1}},{revision:2},{wine:null},{daily:1},{tastes:{likes:'ignored'}}])
+ await assert.rejects(finishSetup(db,{...base,...invalid}));
+assert.equal(count('storage_units'),0);
+sql.exec("CREATE TRIGGER fail_setup BEFORE INSERT ON placements BEGIN SELECT RAISE(ABORT,'test'); END");
+await assert.rejects(finishSetup(db,base));
+for(const table of ['wines','inventory','events','settings','storage_units','placements','storage_unit_edits'])assert.equal(count(table),0);
+sql.exec('DROP TRIGGER fail_setup');
+await Promise.all([finishSetup(db,base),finishSetup(db,base)]);
+await finishSetup(db,base);
+await assert.rejects(finishSetup(db,{...base,requestId:crypto.randomUUID()}));
+assert.equal(count('wines'),1);
+assert.equal(count('events'),1);
+assert.equal(count('storage_unit_edits'),1);
+assert.equal(count('storage_events'),1);
+assert.equal(sql.prepare('SELECT quantity FROM inventory').get().quantity,1);
+assert.deepEqual({...sql.prepare('SELECT name,shelf,slot FROM placements JOIN storage_units ON id=unit_id').get()},{name:'Kitchen',shelf:2,slot:3});
+assert.equal(count('usage'),0);
+const other=fresh();
+await initializeStorage(other.db);
+const prev=JSON.stringify({body:'light',sweetness:'dry',likes:'Citrus'});
+other.sql.prepare('INSERT INTO settings(id,daily,monthly,taste_preferences) VALUES(1,1,5,?)').run(prev);
+await assert.rejects(finishSetup(other.db,{...base,newUnits:[]}));
+await finishSetup(other.db,{...base,previousTastes:prev,newUnits:[]});
+const saved=other.sql.prepare('SELECT * FROM settings').get();
+assert.deepEqual([saved.daily,saved.monthly],[1,5]);
+const tastes=JSON.parse(saved.taste_preferences);
+assert.deepEqual([tastes.body,tastes.sweetness,tastes.likes],['full','dry','Citrus']);
+assert.equal((await storageLayout(other.db)).units.length,2);
+const empty=fresh();
+await finishSetup(empty.db,{...base,spot:null,newUnits:[],wine:null,tastes:{}});
+const prefs=empty.sql.prepare('SELECT * FROM settings').get();
+assert.deepEqual([prefs.daily,prefs.monthly,prefs.taste_preferences,prefs.onboarding_id],[0,0,'{}',base.requestId]);
+const race=fresh();
+const results=await Promise.allSettled([base,{...base,newUnits:[rack,fridge],requestId:crypto.randomUUID()}].map(i=>finishSetup(race.db,i)));
+assert.equal(results.filter(x=>x.status==='fulfilled').length,1);
+assert.equal(race.sql.prepare('SELECT COUNT(*) n FROM wines').get().n,1);
+console.log('Passed onboarding validation, rollback, duplicate retries, concurrent tabs, setup with existing storage, preference preservation and zero-cost skip.');

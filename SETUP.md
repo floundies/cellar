@@ -12,7 +12,9 @@ Use **one private installation per household**. Start locally to see how the app
    ```
 
 3. Open [127.0.0.1:8787](http://127.0.0.1:8787) **on that computer**. Open `.dev.vars` privately using a local text editor. Copy only the 64 characters after `CELLAR_OWNER_KEY=` into the form. Save the key in a password manager. Do not post it in chat or put it in a URL.
-4. Choose **Add wine** to enter your first bottle. In **Cellar**, create your storage and tap a slot to assign a bottle. **Settings** includes backups, import and AI limits.
+4. Choose **Set up my cellar**. Add a rack, a fridge or both, enter one wine and its slot, and choose the styles you like. You can leave any step blank. **Finish setup** saves your choices together, without changing AI limits. Existing layouts are preserved. If moving an existing collection, choose **Import wines or restore a backup** before creating any storage.
+
+**Skip for now** hides the guide on this browser. Reopen it in **Settings → Getting started** while your cellar is still empty. **Preview setup** lets you try the entire guide with a blank layout at any time. Preview choices are never saved.
 
 On first use, npm downloads the locked dependencies with package install scripts disabled. The installer builds the app, applies pending migrations locally and verifies the sign-in page and anonymous access denial. Wait for “sign-in verified”. If the port is taken, set the environment variable CELLAR_PORT to another free port between 1024 and 65535 for both install and restart. Use the address printed by Cellar. It preserves an existing valid owner key. Local data lives under `.wrangler/state/`. Stop with Ctrl+C. Start again with `npm start`. Keep using the same project directory. Avoid mixing localhost and 127.0.0.1, which have different cookies.
 

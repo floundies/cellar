@@ -44,7 +44,7 @@ Visit [Cellar on this computer](http://127.0.0.1:8787). Open the new hidden file
 
 ## Inside Cellar
 
-- **Add a bottle** by hand or import your own inventory. The collection starts empty.
+- **Set up my cellar** guides you through storage, your first bottle and taste preferences. You can skip any step or import your own collection. Try it again from **Settings → Preview setup** without changing your cellar.
 - **Cellar** opens to racks and fridges. Start with a rack, a fridge or both. Tap the pencil to resize or delete one. Deleting a rack or fridge moves its bottles to **Waiting for a place** and preserves your inventory. Switch to Bottles to search.
 - **Journal** keeps tasting notes and ratings. Use complete backup in Settings to export the records and referenced photos.
 - **Plan a gathering** works by hand. With optional AI, describe your menu and revise the pairings and prep schedule in conversation.
