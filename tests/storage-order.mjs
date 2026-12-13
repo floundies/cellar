@@ -2,7 +2,7 @@ import {db,sql} from './core.mjs';
 import {isolatedDB} from './sommelier-fixture.mjs';
 import {DatabaseSync} from 'node:sqlite';import {readFileSync,writeFileSync,readdirSync} from 'node:fs';import ts from 'typescript';import assert from 'node:assert/strict';
 const modules=['choice-schema','choice-history-schema','cellar-life','discovery-catalog','presentation','store','storage','backup-limits','backup','palate-comparison','taste','taste-language','recommendation-feedback','evidence','wine-profile','domain'];for(const name of modules){let out=ts.transpileModule(readFileSync('lib/'+name+'.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;for(const dep of modules)out=out.replaceAll(`'./${dep}'`,`'./${dep}.mjs'`);writeFileSync('work/tests/'+name+'.mjs',out);}
-const {initializeStorage,storageLayout,saveUnit,placeBottle}=await import('../work/tests/storage.mjs'),{backup,restore}=await import('../work/tests/backup.mjs');
+const {initializeStorage,storageLayout,saveUnit,deleteUnit,placeBottle}=await import('../work/tests/storage.mjs'),{backup,restore}=await import('../work/tests/backup.mjs');
 const legacy=new DatabaseSync(':memory:');for(const f of readdirSync('drizzle').filter(f=>f.endsWith('.sql')&&f<'0006').sort())legacy.exec(readFileSync('drizzle/'+f,'utf8').replaceAll('--> statement-breakpoint',''));
 for(const [id,name,kind] of [['r','Wine rack','rack'],['w','Wine fridge','fridge'],['f','Food fridge','fridge']])legacy.prepare('INSERT INTO storage_units(id,name,kind,shelves,slots) VALUES(?,?,?,1,3)').run(id,name,kind);legacy.exec(readFileSync('drizzle/0006_storage_order.sql','utf8').replaceAll('--> statement-breakpoint',''));assert.deepEqual(legacy.prepare('SELECT name FROM storage_units ORDER BY sort_order,kind,name,id').all().map(u=>u.name),['Food fridge','Wine fridge','Wine rack']);
 await initializeStorage(db);await initializeStorage(db);let layout=await storageLayout(db);assert.deepEqual(layout.units.map(u=>u.name),['Wine fridge','Wine rack']);const foodId=await saveUnit(db,{name:'Food fridge',kind:'fridge',shelves:1,slots:3,temperature:40});layout=await storageLayout(db);assert.equal(layout.units.at(-1).id,foodId);
@@ -22,3 +22,47 @@ const extra=await saveUnit(db,{name:'A new rack',kind:'rack',shelves:1,slots:2})
 const snapshot=await backup(db),fresh=isolatedDB();await restore(fresh.db,snapshot);const restored=await storageLayout(fresh.db);assert.deepEqual(restored.units,layout.units);assert.equal(restored.revision,layout.revision);assert.equal(fresh.sql.prepare('SELECT COUNT(*) n FROM storage_unit_edits').get().n,layout.revision);
 const oldBackup=structuredClone(snapshot);delete oldBackup.tables.storage_unit_edits;for(const u of oldBackup.tables.storage_units)delete u.sort_order;const oldTarget=isolatedDB();await restore(oldTarget.db,oldBackup);assert.equal((await storageLayout(oldTarget.db)).units.length,layout.units.length);assert((await storageLayout(oldTarget.db)).units.every(u=>u.sort_order===0));
 console.log('Passed legacy-order migration, new units append, move first/last, persistent ranks, exact audit, unchanged bottles/photos/ratings/protection/slots/journal, stale edit and invalid position rejection, atomic resize rollback, concurrent reorder protection, rename stability, complete backup round-trip and legacy backup restore.');
+
+// A fridge-only owner can delete the starter rack. All unrelated slots survive.
+const originalStock=()=>JSON.stringify({
+  stock:sql.prepare('SELECT * FROM inventory ORDER BY wine_id').all(),
+  wines:sql.prepare('SELECT * FROM wines ORDER BY id').all(),
+  journal:sql.prepare('SELECT * FROM events ORDER BY id').all(),
+});
+const inventoryBefore=originalStock();
+const removeRack={id:'rack-main',storageRevision:layout.revision,confirmed:true,placements:[]};
+await assert.rejects(deleteUnit(db,{...removeRack,confirmed:false}),/confirm/);
+await assert.rejects(deleteUnit(db,{...removeRack,storageRevision:layout.revision-1}),/changed/);
+await assert.rejects(deleteUnit(db,{...removeRack,id:'missing'}),/changed/);
+await deleteUnit(db,removeRack);
+assert.equal(protectedState(),before);
+await assert.rejects(deleteUnit(db,removeRack),/changed/);
+const afterRack=await storageLayout(db);
+assert.deepEqual(afterRack.units.map(u=>u.id),layout.units.filter(u=>u.id!=='rack-main').map(u=>u.id));
+assert.deepEqual(afterRack.units.map(u=>u.sort_order),[0,1,2]);
+const fridge={id:'fridge-main',storageRevision:afterRack.revision,confirmed:true,placements:[[4,3,wineId]]};
+await assert.rejects(deleteUnit(db,{...fridge,placements:[]}),/changed/);
+await assert.rejects(deleteUnit(db,{...fridge,placements:[[4,2,wineId]]}),/changed/);
+assert.deepEqual(await storageLayout(db),afterRack);
+assert.equal(protectedState(),before);
+// A failure part way through removal rolls back the audit and placement changes.
+sql.exec("CREATE TRIGGER fail_delete BEFORE DELETE ON storage_units BEGIN SELECT RAISE(ABORT,'blocked'); END");
+await assert.rejects(deleteUnit(db,fridge),/blocked/);
+sql.exec('DROP TRIGGER fail_delete');
+assert.equal(protectedState(),before);
+assert.deepEqual(await storageLayout(db),afterRack);
+await deleteUnit(db,fridge);
+assert.equal(originalStock(),inventoryBefore);
+assert.equal(sql.prepare('SELECT COUNT(*) n FROM placements WHERE unit_id=?').get(fridge.id).n,0);
+assert.match(sql.prepare('SELECT description FROM storage_events ORDER BY rowid DESC LIMIT 1').get().description,/Wine fridge.*unassigned/);
+assert.equal(JSON.parse(sql.prepare('SELECT after_data FROM storage_unit_edits ORDER BY rowid DESC LIMIT 1').get().after_data).deleted,true);
+const afterFridge=await storageLayout(db);
+const target=isolatedDB();
+await restore(target.db,await backup(db));
+assert.deepEqual(await storageLayout(target.db),afterFridge);
+for(const u of afterFridge.units)await deleteUnit(db,{id:u.id,confirmed:true,placements:[],storageRevision:(await storageLayout(db)).revision});
+assert.equal((await storageLayout(db)).units.length,0);
+await saveUnit(db,{name:'Kitchen fridge',kind:'fridge',shelves:3,slots:4,temperature:49});
+assert.deepEqual((await storageLayout(db)).units.map(u=>u.kind),['fridge']);
+assert.equal(originalStock(),inventoryBefore);
+console.log('Passed empty and occupied deletion, stale placements, atomic rollback, audit, restore, last unit and fridge-only setup.');

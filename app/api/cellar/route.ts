@@ -7,7 +7,7 @@ import {readText} from '../../../lib/http';
 import { env } from 'cloudflare:workers';
 import {wineSchema, identity, csv, duplicateCandidates } from '../../../lib/domain';
 import { inventory,importWines,importPackage,change,undo } from '../../../lib/store';
-import {initializeStorage,saveUnit,placeBottle,rateEvent,storageLayout} from '../../../lib/storage';
+import {initializeStorage,saveUnit,deleteUnit,placeBottle,rateEvent,storageLayout} from '../../../lib/storage';
 import { recognize,researchWine } from '../../../lib/recognition';
 import {tasteProfile,tastePreferencesSchema} from '../../../lib/taste';
 import {ownedMatches,openScannedBottle} from '../../../lib/scan-match';
@@ -53,6 +53,7 @@ export async function POST(req:Request){try{if(req.headers.get('origin')!==new U
  case 'assessPurchase': return json(await assessPurchase(env,a));
  case 'initializeStorage': await initializeStorage(env.DB);break;
  case 'saveUnit': await saveUnit(env.DB,a.unit,{position:a.position,revision:a.storageRevision});break;
+ case 'deleteUnit': await deleteUnit(env.DB,a);break;
  case 'placeBottle': await placeBottle(env.DB,a);break;
  case 'rateEvent': await capture();await rateEvent(env.DB,a);await captureAfterMutation();break;
  case 'dismissRating': await env.DB.prepare("UPDATE events SET reminder_dismissed=1 WHERE id=? AND kind='drink'").bind(String(a.id)).run();break;

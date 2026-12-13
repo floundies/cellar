@@ -100,6 +100,14 @@ try{
   assert.equal(backup.tables.placements.length,1);
   assert(!('owner_sessions' in backup.tables));
   assert(!JSON.stringify(backup).includes(one.key));
+  const deletion={action:'deleteUnit',id:'rack-main',storageRevision:current.storageRevision,confirmed:true,placements:[[1,1,current.wines[0].id]]};
+  assert.equal((await a('/api/cellar','',deletion)).status,401);
+  assert.equal((await a('/api/cellar',owner,{...deletion,placements:[]})).status,400);
+  await action(deletion);
+  const fridgeOnly=await (await a('/api/cellar',owner)).json();
+  assert.deepEqual(fridgeOnly.units.map(u=>u.kind),['fridge']);
+  assert.equal(fridgeOnly.placements.length,0);
+  assert.equal(fridgeOnly.wines[0].quantity,1);
   assert.equal((await a('/signout',owner,'')).status,303);
   assert.equal((await a('/api/cellar',owner)).status,401);
   const renewed=await login(a,one.key);

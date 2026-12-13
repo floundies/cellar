@@ -315,3 +315,11 @@ html:has(dialog[open]) {overflow:hidden}
   .choice-tools {flex-wrap:nowrap}
   .choice-tools .outline {flex:1;line-height:1.3}
 }
+
+.storage-start {display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 8px}
+.storage-intro .text-button {min-height:44px}
+.storage-modal .delete-storage {display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px;color:var(--wine)}
+.storage-confirm {max-width:440px;overflow-wrap:anywhere}
+.storage-confirm p {line-height:1.55}
+.storage-confirm .actions {display:flex;flex-wrap:wrap;gap:12px}
+.storage-confirm .actions button {flex:1 0 auto;min-height:46px}
