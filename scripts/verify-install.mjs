@@ -1,4 +1,4 @@
-// Exercise real Worker, assets, D1 and R2 bindings on two disposable local installations.
+// Exercise real Worker, assets, D1 and R2 bindings on three disposable local installations.
 // Copy only source and the dependency link. Never load an existing .dev.vars or database.
 import {cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';

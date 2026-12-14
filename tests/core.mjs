@@ -4,9 +4,14 @@ import ts from 'typescript';
 import assert from 'node:assert/strict';
 mkdirSync('work/tests',{recursive:true});
 for(const name of ['domain','store','package-import']){const code=ts.transpileModule(readFileSync('lib/'+name+'.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText.replaceAll("'./domain'","'./domain.mjs'");writeFileSync('work/tests/'+name+'.mjs',code);}
-const {wineSchema,identity,status,adjustment,csv}=await import('../work/tests/domain.mjs');const {importWines,inventory,change,undo,importPackage}=await import('../work/tests/store.mjs');const {mapPackageWine}=await import('../work/tests/package-import.mjs');
+const {wineDraftSchema,wineSchema,identity,status,adjustment,csv}=await import('../work/tests/domain.mjs');const {importWines,inventory,change,undo,importPackage}=await import('../work/tests/store.mjs');const {mapPackageWine}=await import('../work/tests/package-import.mjs');
 const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');for(const f of ['0000_cellar.sql','0001_imports.sql','0002_storage_journal.sql','0003_conversation_cards.sql','0004_taste_preferences.sql','0005_wine_edits.sql','0006_storage_order.sql','0007_recommendation_feedback.sql','0008_choice_history.sql','0009_cellar_life.sql'])sql.exec(readFileSync('drizzle/'+f,'utf8').replaceAll('--> statement-breakpoint',''));
 const db={prepare(query){let values=[];const api={bind(...v){values=v;return api},async all(){return {results:sql.prepare(query).all(...values)}},async first(){return sql.prepare(query).get(...values)??null},async run(){const r=sql.prepare(query).run(...values);return {meta:{changes:Number(r.changes)}}},_run(){if(/^SELECT\b/i.test(query))return {results:sql.prepare(query).all(...values),meta:{changes:0}};const r=sql.prepare(query).run(...values);return {meta:{changes:Number(r.changes)},results:[]}}};return api},async batch(items){sql.exec('BEGIN');try{const out=items.map(s=>s._run());sql.exec('COMMIT');return out}catch(e){sql.exec('ROLLBACK');throw e}}};
+const emptyDraft=wineDraftSchema.parse({});
+assert.deepEqual([emptyDraft.name,emptyDraft.quantity,emptyDraft.priceCorrections],['',1,[]]);
+assert.equal(wineSchema.safeParse(emptyDraft).success,false);
+assert.equal(wineSchema.safeParse({...emptyDraft,name:'  '}).success,false);
+assert.equal(wineSchema.parse({...emptyDraft,name:'  First bottle  '}).name,'First bottle');
 const w=wineSchema.parse({name:'Integrity fixture',producer:'Testing',quantity:2,start:2020,end:2026,protected:true});
 assert.equal(status(w,2019),'Still maturing');assert.equal(status(w,2023),'In its window');assert.equal(status(w,2025),'Drink soon');assert.equal(status(w,2027),'Past window');assert.equal(status({start:null,end:2026},2026),'Unknown');assert.equal(identity(w),identity({...w,name:' INTEGRITY   FIXTURE '}));assert(!wineSchema.safeParse({...w,start:2030}).success);
 await importWines(db,[w]);let rows=await inventory(db);assert.equal(rows[0].quantity,2);assert.throws(()=>adjustment(rows[0],'drink',1,false));assert.throws(()=>adjustment(rows[0],'drink',3,true));assert.throws(()=>adjustment(rows[0],'sql',1,true));

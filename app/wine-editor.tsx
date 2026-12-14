@@ -1,12 +1,12 @@
 import {useEffect,useRef,useState} from 'react';
 import {MapPin,ArrowRightLeft} from 'lucide-react';
-import {wineSchema,priceCorrectionSchema,type Wine} from '../lib/domain';
+import {wineDraftSchema,wineSchema,priceCorrectionSchema,type Wine} from '../lib/domain';
 import {prices,valuationPrice,matchLabel,type Price} from '../lib/presentation';
 import PriceReferences from './price-references';
 const today=()=>new Date().toISOString().slice(0,10);
 const seed=(p:Price)=>({id:p.id,low:p.low,high:p.high,currency:p.currency,source:p.source,url:p.url??null,note:'',match:p.match,availability:p.availability??'unknown',date:today()});
 export default function WineEditor({wine,liveWine,units,placements,initialSection='wine',onSave,onMove,onClose}:{wine:any;liveWine?:Wine;units:any[];placements:any[];initialSection?:string;onSave:(w:any)=>Promise<any>;onMove:(a:any)=>Promise<any>;onClose:()=>void}){
- const [draft,setDraft]=useState<any>(()=>({...wineSchema.parse(wine),id:wine.id,photo:wine.photo,version:wine.version})),[error,setError]=useState(''),[busy,setBusy]=useState(false),[active,setActive]=useState(initialSection),[editingPrice,setEditingPrice]=useState<string|null>(null),[extraPrice,setExtraPrice]=useState<string|null>(null),[from,setFrom]=useState(''),[destination,setDestination]=useState('');const content=useRef<HTMLDivElement>(null),sections=useRef<Record<string,HTMLElement|null>>({});const current=liveWine??wine;const existing=!!wine.id;const points=current.positions??[];const unassigned=Math.max(0,current.quantity-points.length);const all=prices(draft as Wine);
+ const [draft,setDraft]=useState<any>(()=>({...wineDraftSchema.parse(wine),id:wine.id,photo:wine.photo,version:wine.version})),[error,setError]=useState(''),[busy,setBusy]=useState(false),[active,setActive]=useState(initialSection),[editingPrice,setEditingPrice]=useState<string|null>(null),[extraPrice,setExtraPrice]=useState<string|null>(null),[from,setFrom]=useState(''),[destination,setDestination]=useState('');const content=useRef<HTMLDivElement>(null),sections=useRef<Record<string,HTMLElement|null>>({});const current=liveWine??wine;const existing=!!wine.id;const points=current.positions??[];const unassigned=Math.max(0,current.quantity-points.length);const all=prices(draft as Wine);
  function jump(id:string){setActive(id);const box=content.current,section=sections.current[id];if(box&&section)box.scrollTop+=section.getBoundingClientRect().top-box.getBoundingClientRect().top-12;}
  useEffect(()=>{const frame=requestAnimationFrame(()=>jump(initialSection));return()=>cancelAnimationFrame(frame)},[]);
  const set=(key:string,value:any)=>setDraft((d:any)=>{const next={...d,[key]:value};if(['name','producer','vintage','bottleSizeMl'].includes(key)&&next.valuationSource!=='auto'&&!prices(next).some(p=>p.id===next.valuationSource))next.valuationSource='auto';return next;});
