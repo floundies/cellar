@@ -323,3 +323,12 @@ html:has(dialog[open]) {overflow:hidden}
 .storage-confirm p {line-height:1.55}
 .storage-confirm .actions {display:flex;flex-wrap:wrap;gap:12px}
 .storage-confirm .actions button {flex:1 0 auto;min-height:46px}
+
+/* First bottle and AI estimates */
+.evening-choice .window-action {min-height:44px;padding-inline:0}
+#cellar-ai code {overflow-wrap:anywhere}
+.ai-estimates {margin:16px 0;border-block:1px solid var(--line)}
+.ai-estimates summary {cursor:pointer;color:var(--brass);padding:14px 0}
+.ai-estimates dl {margin:0}
+.ai-estimates dl div {display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:.9rem}
+.ai-estimates dd {margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}

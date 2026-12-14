@@ -1,3 +1,4 @@
+import {restoreBlocker,occupiedMessage} from '../../../lib/backup';
 // Private handlers. Authentication and same-origin checks run in worker/index.ts before dispatch.
 import {finishSetup} from '../../../lib/onboarding';
 import {researchPalate} from '../../../lib/palate-research';
@@ -26,7 +27,8 @@ export async function GET(req:Request){try{const wines=await inventory(env.DB);c
  if(new URL(req.url).searchParams.get('format')==='csv')return new Response(csv(wines),{headers:{'Content-Type':'text/csv','Content-Disposition':'attachment; filename="cellar.csv"','Cache-Control':'private,no-store'}});
  const {units,revision:storageRevision}=await storageLayout(env.DB);const placements=(await env.DB.prepare('SELECT p.*,u.name AS unit_name FROM placements p JOIN storage_units u ON p.unit_id=u.id ORDER BY p.unit_id,p.shelf,p.slot').all()).results;const storageEvents=(await env.DB.prepare('SELECT * FROM storage_events ORDER BY rowid DESC LIMIT 100').all()).results;
  const tasteEvents=(await env.DB.prepare("SELECT * FROM events WHERE kind='drink' ORDER BY rowid DESC LIMIT 1000").all()).results;
- const recommendations=await recommendationHistory(env.DB);return json({recommendationHistory:recommendations,tasteProfile:tasteProfile(wines,tasteEvents,(settings as any).taste_preferences,recommendations),wines,events,settings,messages,units,storageRevision,placements,storageEvents,usage,aiConfigured:!!env.OPENAI_API_KEY,exportVersion:1,exportedAt:new Date().toISOString()});}catch(e){return json({error:e instanceof Error?e.message:'Request failed'},401)}}
+ const recommendations=await recommendationHistory(env.DB);const restoreReason=wines.length?occupiedMessage:await restoreBlocker(env.DB);
+ return json({restoreReason,recommendationHistory:recommendations,tasteProfile:tasteProfile(wines,tasteEvents,(settings as any).taste_preferences,recommendations),wines,events,settings,messages,units,storageRevision,placements,storageEvents,usage,aiConfigured:!!env.OPENAI_API_KEY?.trim(),exportVersion:1,exportedAt:new Date().toISOString()});}catch(e){return json({error:e instanceof Error?e.message:'Request failed'},401)}}
 export async function POST(req:Request){try{if(req.headers.get('origin')!==new URL(req.url).origin)return json({error:'Cross-origin request rejected'},403);
  if(Number(req.headers.get('content-length')??0)>2000000)return json({error:'Request too large'},413); const raw=await readText(req,2000000);const a=JSON.parse(raw);
  const capture=async()=>capturePalate(env.DB,await inventory(env.DB),(await env.DB.prepare("SELECT * FROM events WHERE kind='drink' ORDER BY rowid DESC").all<any>()).results);
@@ -64,7 +66,10 @@ export async function POST(req:Request){try{if(req.headers.get('origin')!==new U
  case 'change': await capture();await change(env.DB,a);await captureAfterMutation();break;
  case 'undo': await undo(env.DB,String(a.id));await captureAfterMutation();break;
  case 'edit': {await capture();const result=await editWine(env.DB,String(a.id),a.wine);await captureAfterMutation();return json(result);}
- case 'settings': {if(!Number.isFinite(a.daily)||!Number.isFinite(a.monthly)||a.daily<0||a.monthly<0||a.daily>10||a.monthly>100)throw Error('Limits must be $0–10 daily and $0–100 monthly');await env.DB.prepare('INSERT INTO settings(id,daily,monthly) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET daily=excluded.daily,monthly=excluded.monthly').bind(a.daily,a.monthly).run();break;}
+ case 'settings': {
+   if (!env.OPENAI_API_KEY?.trim() && (a.daily>0 || a.monthly>0))
+     throw Error('Configure your OpenAI API key before enabling AI spending.');
+   if(!Number.isFinite(a.daily)||!Number.isFinite(a.monthly)||a.daily<0||a.monthly<0||a.daily>10||a.monthly>100)throw Error('Limits must be $0–10 daily and $0–100 monthly');await env.DB.prepare('INSERT INTO settings(id,daily,monthly) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET daily=excluded.daily,monthly=excluded.monthly').bind(a.daily,a.monthly).run();break;}
  case 'palateResearch': return json(await researchPalate(env,String(a.id)));
  case 'research': return json(await researchWine(env,String(a.id),a.force===true));
  case 'recognize': {const result=await recognize(env,String(a.key??''));return json({...result,duplicates:result.wine?duplicateCandidates(result.wine,await inventory(env.DB)).map(w=>({id:w.id,name:w.name,producer:w.producer,vintage:w.vintage,quantity:w.quantity})):[]});}

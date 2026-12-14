@@ -2,7 +2,7 @@ import {db,sql} from './core.mjs';
 import {isolatedDB} from './sommelier-fixture.mjs';
 import {DatabaseSync} from 'node:sqlite';import {readFileSync,writeFileSync,readdirSync} from 'node:fs';import ts from 'typescript';import assert from 'node:assert/strict';
 const modules=['choice-schema','choice-history-schema','cellar-life','discovery-catalog','presentation','store','storage','backup-limits','backup','palate-comparison','taste','taste-language','recommendation-feedback','evidence','wine-profile','domain'];for(const name of modules){let out=ts.transpileModule(readFileSync('lib/'+name+'.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;for(const dep of modules)out=out.replaceAll(`'./${dep}'`,`'./${dep}.mjs'`);writeFileSync('work/tests/'+name+'.mjs',out);}
-const {initializeStorage,storageLayout,saveUnit,deleteUnit,placeBottle}=await import('../work/tests/storage.mjs'),{backup,restore}=await import('../work/tests/backup.mjs');
+const {initializeStorage,storageLayout,saveUnit,deleteUnit,placeBottle}=await import('../work/tests/storage.mjs'),{backup,restore,restoreBlocker}=await import('../work/tests/backup.mjs');
 const legacy=new DatabaseSync(':memory:');for(const f of readdirSync('drizzle').filter(f=>f.endsWith('.sql')&&f<'0006').sort())legacy.exec(readFileSync('drizzle/'+f,'utf8').replaceAll('--> statement-breakpoint',''));
 for(const [id,name,kind] of [['r','Wine rack','rack'],['w','Wine fridge','fridge'],['f','Food fridge','fridge']])legacy.prepare('INSERT INTO storage_units(id,name,kind,shelves,slots) VALUES(?,?,?,1,3)').run(id,name,kind);legacy.exec(readFileSync('drizzle/0006_storage_order.sql','utf8').replaceAll('--> statement-breakpoint',''));assert.deepEqual(legacy.prepare('SELECT name FROM storage_units ORDER BY sort_order,kind,name,id').all().map(u=>u.name),['Food fridge','Wine fridge','Wine rack']);
 await initializeStorage(db);await initializeStorage(db);let layout=await storageLayout(db);assert.deepEqual(layout.units.map(u=>u.name),['Wine fridge','Wine rack']);const foodId=await saveUnit(db,{name:'Food fridge',kind:'fridge',shelves:1,slots:3,temperature:40});layout=await storageLayout(db);assert.equal(layout.units.at(-1).id,foodId);
@@ -66,3 +66,31 @@ await saveUnit(db,{name:'Kitchen fridge',kind:'fridge',shelves:3,slots:4,tempera
 assert.deepEqual((await storageLayout(db)).units.map(u=>u.kind),['fridge']);
 assert.equal(originalStock(),inventoryBefore);
 console.log('Passed empty and occupied deletion, stale placements, atomic rollback, audit, restore, last unit and fridge-only setup.');
+
+// Empty storage must be explicitly removed. The audit survives the restore.
+const recovery=isolatedDB();
+const bareRack={name:'Temporary rack',kind:'rack',shelves:2,slots:2};
+const temporary=await saveUnit(recovery.db,bareRack);
+assert.match(await restoreBlocker(recovery.db),/empty rack/);
+await assert.rejects(restore(recovery.db,snapshot),/empty rack/);
+await deleteUnit(recovery.db,{id:temporary,confirmed:true,placements:[],storageRevision:1});
+const edits=()=>recovery.sql.prepare('SELECT * FROM storage_unit_edits ORDER BY rowid').all();
+const history=edits();
+assert.equal(history.length,2);
+assert.equal(await restoreBlocker(recovery.db),null);
+await restore(recovery.db,snapshot);
+assert.deepEqual(edits().slice(0,2),history);
+assert.equal(edits().length,history.length+snapshot.tables.storage_unit_edits.length);
+assert.deepEqual((await storageLayout(recovery.db)).units,layout.units);
+assert.match(await restoreBlocker(recovery.db),/empty cellar/);
+
+// A layout created after preflight must survive the transactional check.
+const racingCellar=isolatedDB();
+const racingDB={...racingCellar.db,async batch(items){
+  await saveUnit(racingCellar.db,bareRack);
+  return racingCellar.db.batch(items);
+}};
+await assert.rejects(restore(racingDB,snapshot),/empty rack/);
+assert.deepEqual((await storageLayout(racingCellar.db)).units.map(u=>u.name),[bareRack.name]);
+assert.equal(racingCellar.sql.prepare('SELECT count(*) AS n FROM wines').get().n,0);
+console.log('Passed restore after deleting storage, retained audits and concurrent layout protection.');

@@ -35,7 +35,7 @@ npm run check:release
 npm audit
 ```
 
-The Sites test builds a disposable Worker with synthetic identity and an in-memory database. The installation test needs loopback access. It uses disposable directories, local emulations and generated keys. It tests two separate installations and repeat setup. It never reads your working cellar or uses a live AI key. The packaging command runs a dry run. Neither command deploys anything.
+The Sites test builds a disposable Worker with synthetic identity and an in-memory database. The installation test needs loopback access. It uses disposable directories, local emulations and generated keys. It tests three separate installations. The first two check repeat setup, isolation, sign-in and backup recovery after deleting empty storage. The third checks onboarding, bottle placement and duplicate submissions. It also checks that a missing API key prevents enabling paid features. It never reads your working cellar or uses a live AI key. The packaging command runs a dry run. Neither command deploys anything.
 
 The repository checks run with read-only GitHub permissions and no production credentials. Never add a deployment token to a pull request workflow. Keep integration tests offline and use explicit opt-in for any new paid provider tests.
 
@@ -45,4 +45,14 @@ Capture the real app in a disposable local installation with invented wine recor
 
 ## Before a release
 
-Review the exact tracked files and commit author details. Use a separate private installation for personal data. Check source history with an independent secret scanner, review artwork and sample data, confirm reuse rights, and check that the installation guide works on a new machine. The built-in release check catches common cases and is not a complete secrets audit. Enable private vulnerability reporting, push protection and dependency alerts in repository settings where available. Keep personal configuration and data out of screenshots and issues.
+Review the exact tracked files and commit author details. Use a separate private installation for personal data. Check source history with an independent secret scanner, review artwork and sample data, confirm reuse rights, and check that the installation guide works on a new machine. The built-in release check catches common cases and is not a complete secrets audit. Keep personal configuration and data out of screenshots and issues.
+
+### GitHub security checklist for maintainers
+
+These settings apply to the shared source repository. Configure them only after the owner separately authorizes repository creation. Nothing in this checklist requires access to anyone’s running cellar.
+
+- [ ] Follow [GitHub’s security quickstart](https://docs.github.com/en/code-security/getting-started/quickstart-for-securing-your-repository). Verify secret scanning and push protection are enabled where available. Enable Dependabot alerts and security updates. The weekly npm and Actions update schedule is in `.github/dependabot.yml`.
+- [ ] Enable [private vulnerability reporting](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/configuring-private-vulnerability-reporting-for-a-repository) and confirm the reporting option is visible. Direct security reports to [SECURITY.md](SECURITY.md).
+- [ ] Keep Actions permissions read-only by default. Review untrusted fork workflows before running them. Do not add owner keys, deployment credentials, private bindings or AI secrets. The verification workflow uses pinned actions, local emulation and a packaging dry run.
+- [ ] After the first successful **Cellar checks** run, [protect the default branch](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches). Require pull requests and the **verify** check. Block force pushes and branch deletion. Require an additional approving review only if a second maintainer is available.
+- [ ] Confirm the rendered README, gallery and setup links using the exact revision being shared. Recheck the release archive against that revision. Verify these settings before announcing the repository.

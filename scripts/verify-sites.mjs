@@ -64,7 +64,7 @@ try{
   const owner={'oai-authenticated-user-id':'first','oai-authenticated-user-email':email.toUpperCase()};
   const other={...owner,'oai-authenticated-user-id':'other'};
   assert.equal((await get('/')).headers.get('Location'),'/signin-with-chatgpt?return_to=%2F');
-  for(const path of ['/api/cellar','/api/backup','/api/photo/x','/art/evening.webp'])assert.equal((await get(path)).status,401);
+  for(const path of ['/api/cellar','/api/backup','/api/backup?eligibility','/api/photo/x','/art/evening.webp'])assert.equal((await get(path)).status,401);
   assert.equal((await get('/',{...other,'oai-authenticated-user-email':'different'+email})).status,403);
   assert.equal((await get('/api/cellar',owner,'POST')).status,403);
   assert.equal(db.prepare('SELECT COUNT(*) n FROM sites_owner').get().n,0);
@@ -74,7 +74,7 @@ try{
   assert.equal((await get(script,owner)).status,200);
   assert.equal((await get('/art/evening.webp',owner)).headers.get('Content-Type'),'image/webp');
   assert.equal((await get('/',{'oai-authenticated-user-id':'first'})).status,200);
-  for(const path of ['/','/api/cellar','/api/backup','/api/photo/x',script])assert.equal((await get(path,other)).status,403);
+  for(const path of ['/','/api/cellar','/api/backup','/api/backup?eligibility','/api/photo/x',script])assert.equal((await get(path,other)).status,403);
   assert.equal((await get('/signout',{...owner,Origin:origin},'POST')).headers.get('Location'),'/signout-with-chatgpt?return_to=%2F');
   console.log('Passed private Sites build, migrations, policy checks, sign-in, owner binding, assets, origin check and sign-out.');
 }finally{

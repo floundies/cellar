@@ -66,7 +66,7 @@ try{
   const a=await serve(one);
   assert.match(await (await a('/')).text(),/Owner key/);
   assert.equal((await a('/cdn-cgi/local/explorer/api')).status,401);
-  for(const path of ['/api/cellar','/api/backup','/api/photo/example','/api/assets','/api/voice'])
+  for(const path of ['/api/cellar','/api/backup','/api/backup?eligibility','/api/photo/example','/api/assets','/api/voice'])
     for(const body of [undefined,{}])assert.equal((await a(path,'',body)).status,401);
   assert.equal((await a('/signin','','key=wrong')).status,401);
   const owner=await login(a,one.key);
@@ -81,6 +81,15 @@ try{
   assert(!(await bundle.text()).includes(one.key));
   const initial=await (await a('/api/cellar',owner)).json();
   assert.deepEqual([initial.wines?.length,initial.units?.length,initial.settings?.daily,initial.settings?.monthly,initial.aiConfigured],[0,0,0,0,false]);
+  assert.equal(initial.restoreReason,null);
+  for(const [daily,monthly] of [[.25,2],[0,2],[.25,0]]){
+    const denied=await a('/api/cellar',owner,{action:'settings',daily,monthly});
+    assert.equal(denied.status,400);
+    assert.match((await denied.json()).error,/API key/);
+  }
+  const off=await (await a('/api/cellar',owner)).json();
+  assert.deepEqual([off.settings.daily,off.settings.monthly,off.usage.month],[0,0,0]);
+  assert.equal((await a('/api/cellar',owner,{action:'settings',daily:0,monthly:0})).status,200);
   const action=async body=>assert.equal((await a('/api/cellar',owner,body)).status,200);
   await action({action:'import',wines:[{name:fixture,vintage:2020,quantity:1}]});
   await action({action:'initializeStorage'});
@@ -120,7 +129,22 @@ try{
   const other=await login(b,two.key);
   assert.equal((await (await b('/api/cellar',other)).json()).wines.length,0);
   assert.equal((await b(imagePath,other)).status,404);
-  assert.equal((await b('/api/backup',other,{backup,confirmed:true})).status,200);
+  const eligibility=async()=> (await (await b('/api/backup?eligibility',other)).json()).blocker;
+  const attempt=async()=> (await b('/api/backup',other,{backup,confirmed:true})).status;
+  assert.equal(await eligibility(),null);
+  assert.equal((await b('/api/cellar',other,{action:'saveUnit',unit:{name:'Trial',kind:'rack',shelves:2,slots:2}})).status,200);
+  const emptyRack=await (await b('/api/cellar',other)).json();
+  assert.match(emptyRack.restoreReason,/empty rack/);
+  assert.equal(await eligibility(),emptyRack.restoreReason);
+  assert.equal(await attempt(),400);
+  assert.equal((await b('/api/cellar',other,{action:'deleteUnit',id:emptyRack.units[0].id,
+    storageRevision:emptyRack.storageRevision,placements:[],confirmed:true})).status,200);
+  assert.equal(await eligibility(),null);
+  assert.equal(await attempt(),200);
+  assert.equal((await (await b('/api/backup',other)).json()).tables.storage_unit_edits.length,backup.tables.storage_unit_edits.length+2);
+  assert.match(await eligibility(),/empty cellar/);
+  assert.equal(await attempt(),400);
+  console.log('Passed missing-key spending denial, eligibility, restore after rack deletion and occupied rejection.');
   assert.equal((await (await b('/api/cellar',other)).json()).wines[0].name,fixture);
   await stop();
   writeFileSync(join(two.cwd,'.dev.vars'),'CELLAR_OWNER_KEY=\n');

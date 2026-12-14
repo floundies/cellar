@@ -88,6 +88,10 @@ export function inRegion(wine: Wine, region: typeof regions[number]) {
 
 export type Evidence = Pick<ReturnType<typeof tasteProfile>['evidence'][number], 'wineId' | 'average' | 'tastings'>;
 
+export function missingWindow(owned: Wine[]) {
+  return owned.find(w => w.quantity > 0 && !w.protected && !w.sentimental && status(w) === 'Unknown');
+}
+
 export function tonightOptions(owned: Wine[], evidence: Evidence[]) {
   const ratings = new Map(evidence.map(e => [e.wineId, e.average]));
   return owned.filter(w => w.quantity > 0 && !w.protected && !w.sentimental

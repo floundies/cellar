@@ -20,7 +20,7 @@ export function createWorker(authorize:Authorize,serve:Serve){
       if(post)return cellar.POST(req);
     }
     if(path==='/api/backup'){
-      if(get)return backup.GET();
+      if(get)return backup.GET(req);
       if(post)return backup.POST(req);
     }
     if(path==='/api/assets'&&post)return assets.POST(req);

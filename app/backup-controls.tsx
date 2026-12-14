@@ -1,8 +1,14 @@
 import {limits, checkArchive, checkRows, restoreBody} from '../lib/backup-limits';
 import {backupPhotoKeys,remapBackupPhotos} from '../lib/backup-photos';
-import {useState} from 'react';import {zipSync,unzipSync,strToU8,strFromU8} from 'fflate';import {Download,Upload} from 'lucide-react';
-export default function BackupControls({empty,onRestored,onError}:{empty:boolean;onRestored:()=>void;onError:(s:string)=>void}){const [working,setWorking]=useState(false),[preview,setPreview]=useState<any>(null),[files,setFiles]=useState<Record<string,Uint8Array>|null>(null),[stage,setStage]=useState('');
+import {useEffect,useRef,useState} from 'react';import {zipSync,unzipSync,strToU8,strFromU8} from 'fflate';import {Download,Upload} from 'lucide-react';
+export default function BackupControls({blocker,onRestored}:{blocker:string|null;onRestored:()=>void}){
+ const [error,onError]=useState('');
+ const errorRef=useRef<HTMLParagraphElement>(null);
+ useEffect(()=>{if(error) errorRef.current?.focus()},[error]);
+ const [working,setWorking]=useState(false),[preview,setPreview]=useState<any>(null),[files,setFiles]=useState<Record<string,Uint8Array>|null>(null),[stage,setStage]=useState('');
  async function download() {
+   onError('');
+   setStage('');
    setWorking(true);
    try {
      setStage('Preparing records…');
@@ -42,6 +48,8 @@ export default function BackupControls({empty,onRestored,onError}:{empty:boolean
  async function read(file: File) {
    setPreview(null);
    setFiles(null);
+   onError('');
+   setStage('');
    setWorking(true);
    try {
      checkArchive(file.size, 1);
@@ -72,8 +80,15 @@ export default function BackupControls({empty,onRestored,onError}:{empty:boolean
 
  async function restore() {
    if (!preview || !files) return;
+   onError('');
+   setStage('');
    setWorking(true);
    try {
+     // Another tab may have added a wine since the preview opened.
+     const check = await fetch('/api/backup?eligibility', {cache:'no-store'});
+     const state: any = await check.json();
+     if (!check.ok || state.blocker !== null)
+       throw Error(state.blocker || state.error || 'Could not check this cellar. Please try again.');
      const backup = structuredClone(preview);
      const keys: Record<string,string> = {};
      for (const key of backupPhotoKeys(backup)) {
@@ -98,5 +113,27 @@ export default function BackupControls({empty,onRestored,onError}:{empty:boolean
    } catch (e) { onError((e as Error).message); }
    finally { setWorking(false); }
  }
- return <div className="backup-controls"><div className="actions"><button className="outline" disabled={working} onClick={download}><Download size={17}/> Complete backup ZIP</button><label className={'outline '+(!empty?'disabled':'')}><Upload size={17}/> Restore backup<input disabled={!empty||working} type="file" accept=".zip" onChange={e=>e.target.files?.[0]&&read(e.target.files[0])}/></label></div><p className="subtle">Includes all records, history, research, storage layouts, original photos and labels. Secrets are excluded. Restore is available only in an empty cellar. AI spending stays disabled after restoration.</p>{stage&&<p role="status">{stage}</p>}{preview&&<div className="notice"><p>Restore {preview.tables.wines.length} wines and their complete history from {preview.created_at?.slice(0,10)}? Existing inventory cannot be overwritten.</p><button className="button" disabled={working} onClick={restore}>{working?'Restoring…':'Confirm restoration'}</button><button className="text-button" disabled={working} onClick={()=>{setPreview(null);setFiles(null)}}>Cancel</button></div>}</div>;
+ const count = preview?.tables.wines.length;
+ return <div className="backup-controls">
+   <div className="actions">
+     <button className="outline" disabled={working} onClick={download}><Download size={17}/> Complete backup ZIP</button>
+     <label className={'outline '+(blocker?'disabled':'')}><Upload size={17}/> Restore backup
+       <input disabled={!!blocker||working} type="file" accept=".zip" onChange={e=>{
+         const file=e.target.files?.[0];
+         e.target.value='';
+         if(file) void read(file);
+       }}/>
+     </label>
+   </div>
+   <p className="subtle">Includes records, history, research, storage layouts and original photos. Keep this ZIP private. Secrets are excluded.</p>
+   {blocker && <p className="subtle">{blocker}</p>}
+   {stage && <p role="status">{stage}</p>}
+   {preview && !blocker && <div className="notice">
+     <p>Restore {count} {count===1?'wine':'wines'} and the cellar history from {preview.created_at?.slice(0,10)}?</p>
+     <p>This restores the saved layout and taste preferences. AI limits reset to zero.</p>
+     <button className="button" disabled={working} onClick={restore}>{working?'Restoring…':'Confirm restoration'}</button>
+     <button className="text-button" disabled={working} onClick={()=>{setPreview(null);setFiles(null);onError('')}}>Cancel</button>
+   </div>}
+   {error && <p ref={errorRef} tabIndex={-1} className="error" role="alert">{error}</p>}
+ </div>;
 }

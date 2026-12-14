@@ -8,7 +8,7 @@ let code = ts.transpileModule(readFileSync('lib/home-discovery.ts','utf8'), {
 }).outputText;
 for (const dep of modules) code = code.replaceAll("'./"+dep+"'", "'./"+dep+".mjs'");
 writeFileSync('work/sommelier-tests/home-discovery.mjs', code);
-const { breakdown, cellarStory, countryKey, inRegion, regions, tonightOptions } =
+const { breakdown, cellarStory, countryKey, inRegion, regions, missingWindow, tonightOptions } =
   await import('../work/sommelier-tests/home-discovery.mjs');
 const { wineSchema } = await import('../work/sommelier-tests/domain.mjs');
 const year = new Date().getFullYear();
@@ -21,6 +21,10 @@ const excluded = [
   wine('young',{start:year+1,end:year+5}),
 ];
 assert.deepEqual(tonightOptions(excluded,[]),[]);
+assert.equal(missingWindow(excluded)?.id,'unknown');
+assert.equal(missingWindow([wine('known'),wine('reserved',{start:null,protected:true}),
+  wine('memory',{end:null,sentimental:true}),wine('gone',{start:null,quantity:0})]),undefined);
+assert.equal(missingWindow([wine('first',{start:null,end:null})])?.id,'first');
 assert.deepEqual(breakdown([]),[]);
 const ready = [wine('A',{vintage:2019,quantity:3}),wine('B',{type:'White',vintage:2020}),wine('C',{end:year})];
 const evidence = [{wineId:'B',average:4.5,tastings:1}];

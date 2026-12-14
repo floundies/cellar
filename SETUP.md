@@ -26,7 +26,8 @@ Inventory, storage, journaling and manual planning work without AI. For label re
 
 1. Add `OPENAI_API_KEY` to .dev.vars for local use, or as a secret in your deployed Worker's settings. Never put the value in source, a Vite client variable, a command argument or chat. Restart the local server after changes.
 2. Check that the selected models are available to your project. Optional server settings `CELLAR_TEXT_MODEL`, `CELLAR_VISION_MODEL` and `CELLAR_VOICE_MODEL` override the defaults. Text and vision use the Responses API with structured output. Research uses web search and the sommelier uses tools. Voice uses the audio transcription API. A model with different capabilities may require code changes.
-3. Set your own daily and monthly limits in Settings only when ready. Zero in either field blocks new billable actions. Reservations use UTC boundaries and estimate costs. Confirm actual charges with your provider.
+3. After Settings shows **API key configured**, set daily and monthly limits when ready. Without a key, **Add wine → Enter a wine manually** works without uploading a label. If you remove a key, you can still reset existing limits to zero. Check those limits before reconnecting.
+4. Zero in either field blocks new billable actions. Expand **How much does each action reserve?** in Settings for estimates. An evening plan reserves $0.04. Comparing seven wines to your taste reserves $0.04, plus any scans or optional research. Research adds $0.10 for each group of up to four wines. Reservations reset on UTC boundaries and may include failed requests. Check actual charges with your provider.
 
 ## Recommended hosting for phone access
 
@@ -79,7 +80,8 @@ See [D1 migrations](https://developers.cloudflare.com/d1/reference/migrations/),
 ## Back up, restore and upgrade
 
 - Download a complete backup from **Settings** before every upgrade. Protect the ZIP like the original data. Keep it outside the working folder. Make a second copy in secure storage. The current archive limit is 64 MB. Confirm it downloaded successfully.
-- To move, restore the ZIP in a new empty instance before adding wines or storage. Confirm bottle counts, locations, photographs and journal entries. Configure secrets and limits separately. Inventory CSV import adds quantities and is not a full restore.
+- To move, choose **Import wines or restore a backup** in setup, or **Settings → Restore backup**. A fresh installation is easiest. If you created only empty storage and want the layout from the ZIP, open **Cellar**, edit each empty rack or fridge and confirm deletion. The storage edit history stays intact. Restore the ZIP in Settings. If you want to keep the current layout or have wines, conversations or other records, use a separate fresh installation instead.
+- Confirm bottle counts, locations, photographs and journal entries before retiring the original copy. Configure secrets separately. After a restore, spending limits are zero. Inventory CSV import adds quantities and is not a full restore.
 - For a local upgrade, keep .dev.vars and .wrangler/state intact. Review changes, update the source in the same directory, then run `npm ci --ignore-scripts` and `npm run local`. The installer reuses installed dependencies on later runs, so refresh them explicitly when upgrading. Do not remove the original instance before verifying its replacement.
 - For Cloudflare upgrades, keep the same owner configuration and resource IDs. Back up, review migrations, run remote migrations against the intended database, rebuild and dry-run. Deploy with the same config **without** --secrets-file for routine updates. This avoids overwriting a rotated secret with an older value. Check the current settings after deploying.
 - A lost local folder can mean a lost local database. A lost key can be rotated without deleting the database. See [SECURITY.md](SECURITY.md).

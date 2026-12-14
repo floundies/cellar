@@ -4,7 +4,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, MapPin, Shuffle, Utensils, Wine 
 import { status, type Wine } from '../lib/domain';
 import { vintageStatus } from '../lib/evidence';
 import { wineProfile } from '../lib/wine-profile';
-import { breakdown, cellarStory, countryKey, inRegion, regions, tonightOptions, type Evidence } from '../lib/home-discovery';
+import { breakdown, cellarStory, countryKey, inRegion, regions, missingWindow, tonightOptions, type Evidence } from '../lib/home-discovery';
 import CellarDialog from './cellar-dialog';
 import BottleRow from './bottle-row';
 
@@ -15,6 +15,7 @@ type Props = {
   priced: number;
   onValue: () => void;
   onOpen: (wine: Wine) => void;
+  onWindow: (wine: Wine) => void;
   onFilter: (filter: string) => void;
   onCollection: () => void;
   onChoose: () => void;
@@ -166,6 +167,7 @@ export default function HomeOverview(props: Props) {
   const discovery = useDiscovery();
   const options = tonightOptions(owned, evidence);
   const pick = options.length ? options[discovery.pick % options.length] : null;
+  const undated = !pick ? missingWindow(owned) : undefined;
   const pairing = pick && wineProfile(pick).pairings?.[0];
   const spot = pick?.positions?.[0];
   const location = spot ? `${spot.unit_name} · shelf ${spot.shelf}, slot ${spot.slot}` : pick?.location;
@@ -175,7 +177,7 @@ export default function HomeOverview(props: Props) {
     <div className="evening">
       <section className="evening-choice">
         <div className="section-title">
-          <h2>Tonight’s bottle</h2>
+          <h2>{undated ? owned.length===1 && undated.quantity===1 ? 'Your first bottle' : 'From your cellar' : 'Tonight’s bottle'}</h2>
           {options.length > 1 && <button className="text-button" onClick={discovery.another}><Shuffle size={15}/>Another</button>}
         </div>
         {pick ? <button className="featured-wine" onClick={() => onOpen(pick)} aria-live="polite">
@@ -190,7 +192,23 @@ export default function HomeOverview(props: Props) {
             {pairing && <span className="pairing"><Utensils size={14}/>{pairing}</span>}
             {location && <span className="featured-spot"><MapPin size={15}/>{location}</span>}
           </span>
-        </button> : <p>{!owned.length ? 'Add a bottle to start your collection.' : owned.every(w => w.protected || w.sentimental)
+        </button> : undated ? <>
+          <button className="featured-wine" onClick={()=>onOpen(undated)}>
+            <span className="featured-label">{undated.photo
+              ? <img src={'/api/photo/' + undated.photo} alt=""/>
+              : <WineIcon size={42} strokeWidth={1}/>}</span>
+            <span className="featured-copy">
+              {undated.producer && <span>{undated.producer}</span>}
+              <strong>{undated.name}</strong>
+              {undated.vintage && <span>{undated.vintage}</span>}
+              {undated.positions?.[0] && <span className="featured-spot"><MapPin size={15}/>
+                {undated.positions[0].unit_name} · shelf {undated.positions[0].shelf}, slot {undated.positions[0].slot}
+              </span>}
+            </span>
+          </button>
+          <p>Add a drinking window so Cellar knows when to suggest this wine.</p>
+          <button className="text-button window-action" onClick={()=>props.onWindow(undated)}>Add drinking window <ArrowRight size={16}/></button>
+        </> : <p>{!owned.length ? 'Add a bottle to start your collection.' : owned.every(w => w.protected || w.sentimental)
           ? 'Your remaining bottles are reserved. You can still browse their locations.'
           : 'No available bottles are in their recorded drinking windows today.'}</p>}
         <button className="button choose-bottle" onClick={owned.length ? onChoose : onAdd}>
