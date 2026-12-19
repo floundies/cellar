@@ -3,7 +3,8 @@ import {useLayoutEffect,useRef,useState} from 'react';
 import RecommendationFeedback from './recommendation-feedback';
 import type {RecommendationHistory} from '../lib/recommendation-feedback';
 import {ArrowLeft,Bookmark,History,ChartNoAxesColumn,Camera,Check,Grid2X2,ShoppingBag,Sparkles,Upload,UtensilsCrossed,Wine as WineIcon,X} from 'lucide-react';
-import {uploadBottlePhoto} from './photo-upload';
+import {usePhotoBatch} from './photo-upload';
+import {PhotoProgressDialog} from './scan-progress';
 import {purchasedLabelPhoto} from './choice-photo';
 import SommelierThinking from './sommelier-thinking';
 import Pick from './choice-pick';
@@ -21,6 +22,7 @@ export default function HelpMeChoose({profile,aiConfigured,renderBalance,onBack,
  const exploring=mode==='explore';
  const [research,setResearch]=useState(true);
  const camera=useRef<HTMLInputElement>(null),uploads=useRef<HTMLInputElement>(null);
+ const {progress:uploadProgress,upload}=usePhotoBatch();
  const [photos,setPhotos]=useState<string[]>([]),[list,setList]=useState(''),[scan,setScan]=useState<ChoiceScan|null>(null),[result,setResult]=useState<ChoiceResult|null>(null),[busy,setBusy]=useState(false),[stage,setStage]=useState(''),[error,setError]=useState(''),[moreDishes,setMoreDishes]=useState(false);
  const [selectedWine,setSelectedWine]=useState<ChoicePick|null>(null),[purchasePreview,setPurchasePreview]=useState<any>(null),[purchaseMatch,setPurchaseMatch]=useState(''),[purchaseBusy,setPurchaseBusy]=useState(false),[purchaseError,setPurchaseError]=useState(''),[purchases,setPurchases]=useState<Record<string,{wineId:string}>>({});
  const purchaseLock=useRef(false),previewSequence=useRef(0),purchaseIds=useRef(new Map<string,string>());
@@ -28,7 +30,22 @@ export default function HelpMeChoose({profile,aiConfigured,renderBalance,onBack,
  useLayoutEffect(()=>{if(result&&!busy)resultTop.current?.scrollIntoView({block:'start',behavior:'instant'});},[result,busy]);
  async function call(body:any){const r=await fetch('/api/cellar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d:any=await r.json();if(!r.ok)throw Error(d.error||'Could not choose a bottle. Please try again.');return d;}
  function changeMode(next:ChoiceMode){pendingLookup.current=null;setResearch(true);setArchived(null);setLookupId(null);setSavedPicks([]);setPlace(null);setMode(next);setResult(null);setError('');setScan(null);setPhotos([]);setList('');setMoreDishes(false);}
- async function addPhotos(files:File[]){if(lock.current||!files.length)return;if(photos.length+files.length>4){setError('Use up to four photos at a time. Remove one to add a closer view.');return}lock.current=true;setBusy(true);setStage('Saving your photos privately…');setError('');try{const keys:string[]=[];for(const file of files)keys.push(await uploadBottlePhoto(file));setPhotos(p=>[...new Set([...p,...keys])]);setScan(null);setResult(null);}catch(e){setError('Could not prepare this photo. '+(e as Error).message)}finally{lock.current=false;setBusy(false);setStage('')}}
+ async function addPhotos(files:File[]){
+   if(lock.current||!files.length)return;
+   if(photos.length+files.length>4){
+     setError('Use up to four photos at a time. Remove one to add a closer view.');
+     return;
+   }
+   lock.current=true;
+   setError('');
+   try{
+     const keys=await upload(files);
+     setPhotos(p=>[...new Set([...p,...keys])]);
+     setScan(null);
+     setResult(null);
+   }catch(e){setError('Could not prepare this photo. '+(e as Error).message)}
+   finally{lock.current=false}
+ }
  async function choose(refinement:ChooseInput['refinement']=null){if(!mode||lock.current)return;lock.current=true;setBusy(true);setError('');try{let read=scan;
   if(!read&&(photos.length||list.trim())){setStage(exploring?'Reading the labels…':'Reading the menu, labels and prices…');read=await call({action:'readChoices',photos,text:list});setScan(read);if(!exploring&&read!.dishes.length&&!meal.trim()){setStage('');requestAnimationFrame(()=>formTop.current?.scrollIntoView({block:'start',behavior:'instant'}));return;}}
   setStage(exploring?(research?'Researching the labels and comparing them with your taste…':'Comparing these wines with your taste…'):'Considering your taste and what you’re eating…');
@@ -58,7 +75,12 @@ export default function HelpMeChoose({profile,aiConfigured,renderBalance,onBack,
  }
  if(view==='history')return <ChoiceHistory onBack={()=>showView('choose')} onOpen={openSession}/>;
  if(view==='balance')return renderBalance(()=>showView('choose'));
+ const processingPhotos=!!uploadProgress||(busy&&photos.length>0);
  return <section className="help-me-choose" aria-label="Help me choose a bottle">
+   {processingPhotos&&<PhotoProgressDialog title={exploring?'Explore wines':'Help me choose'}
+     stage={uploadProgress?.stage??stage} photos={uploadProgress?[...photos,...uploadProgress.photos]:photos}/>}
+   {purchaseBusy&&selectedWine?.photo&&<PhotoProgressDialog title="Wine details"
+     stage="Adding to your cellar…" photos={[selectedWine.photo]}/>}
    <button className="text-button choice-back" onClick={()=>archived?(onArchiveBack?onArchiveBack():setView('history')):onBack()}>
      <ArrowLeft size={16}/>{archived?(onArchiveBack?'Past picks':'History'):'Home'}
    </button>
@@ -77,7 +99,7 @@ export default function HelpMeChoose({profile,aiConfigured,renderBalance,onBack,
  <div className={exploring?"choice-context explore-context":"choice-context"}><strong>{modes.find(m=>m.id===mode)?.title??'Earlier recommendation'}</strong><button className="text-button" disabled={busy} onClick={()=>{setMode(null);setArchived(null);setLookupId(null);setError('');setResult(null)}}>Change</button></div>
  {error&&<div className="error" role="alert">{error}</div>}
  {!aiConfigured&&<div className="notice">Set up your OpenAI API key to use Help me choose. <button className="text-button" onClick={onSettings}>Open settings</button></div>}
- {busy?<div className="choice-thinking"><SommelierThinking/><p role="status">{stage}</p></div>:exploring?(
+ {busy&&!processingPhotos?<div className="choice-thinking"><SommelierThinking/><p role="status">{stage}</p></div>:exploring?(
   result && lookupId ? <div className="choice-results" ref={resultTop}>
     <ExploreResults key={lookupId} result={result} sessionId={lookupId} archived={archived} scan={scan}
       bookmark={bookmark} feedback={feedback} call={call} onRevise={revise} onNew={()=>{changeMode('explore');window.scrollTo({top:0,behavior:'instant'})}}/>

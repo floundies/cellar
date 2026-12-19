@@ -8,6 +8,7 @@ import './explore.css';
 import './comparison.css';
 import './evening.css';
 import './onboarding.css';
+import './brand.css';
 
 // Never restore a signed-out collection from the browser's back-forward cache.
 window.addEventListener('pageshow', e=>{if(e.persisted) location.reload()});

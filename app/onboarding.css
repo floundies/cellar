@@ -12,8 +12,7 @@
 .intro-step-0 img {object-position:68% center}
 .intro-step-2 img,.intro-step-3 img {object-position:76% center}
 .intro-step-4 img {object-position:50% center}
-.intro-brand {display:flex;gap:10px;align-items:center;font:normal 2.45rem/1 Georgia,serif;letter-spacing:-.055em;text-shadow:0 1px 14px #100b09aa}
-.intro-brand svg {width:32px;height:32px}
+.intro-brand .cellar-brand {font-size:110px}
 .intro-caption {font:italic 1.125rem/1.4 Georgia,serif;text-shadow:0 1px 7px #150a03}
 .intro-content {width:min(100%,600px);min-width:0;padding:clamp(38px,6vh,80px) clamp(36px,5vw,76px);margin:auto}
 .intro h1 {font:normal clamp(2.5rem,3.6vw,3.6rem)/1.05 Georgia,serif;letter-spacing:-.045em;margin:0 0 18px;text-wrap:balance;outline:none}
@@ -59,8 +58,7 @@
 @media(max-width:860px){
   .intro {display:flex;flex-direction:column}
   .intro-image {position:relative;height:clamp(90px,16svh,180px);padding:24px;justify-content:center}
-  .intro-brand {font-size:2rem}
-  .intro-brand svg {width:26px;height:26px}
+  .intro-brand .cellar-brand {font-size:84px}
   .intro-content {margin:0 auto;padding:16px clamp(20px,6vw,44px) max(28px,env(safe-area-inset-bottom))}
   .intro-top {margin-bottom:22px}
   .intro h1 {font-size:clamp(2.2rem,8vw,3rem)}

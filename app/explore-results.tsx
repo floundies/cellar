@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { ArrowUpRight, Camera, Compass, MapPin } from 'lucide-react';
 import type { ChoicePick, ChoiceResult, ChoiceScan } from '../lib/choice-schema';
 import type { ChoiceSession } from '../lib/choice-history-schema';
+import { PhotoProgressDialog } from './scan-progress';
 import { EvidencePhoto } from './choice-pick';
 
 type Props = {
@@ -34,18 +35,21 @@ function LearnMore({pick,sessionId,call}: Pick<Props,'sessionId'|'call'> & {pick
       setBusy(false);
     }
   }
-  return <details className="explore-source">
-    <summary>Learn more <span>{source ? source.vintage ? 'Vintage source' : 'Wine source' : 'Style guide'}</span></summary>
-    {source ? <>
-      <p>{source.note}</p>
-      <small>{source.vintage ? 'Source for the '+source.vintage+' vintage' : 'General information about the wine. Vintage unconfirmed by source.'}</small>
-      <a href={source.url} target="_blank" rel="noreferrer">{new URL(source.url).hostname.replace(/^www\./,'')} <ArrowUpRight size={16}/></a>
-    </> : <>
-      <p>This description is a style estimate. Look for a published source for this particular wine.</p>
-      <button className="outline" disabled={busy} onClick={lookup}>{busy?'Looking for sources…':'Research this wine · $0.10'}</button>
-      {error && <p role="alert" className="error">{error}</p>}
-    </>}
-  </details>;
+  return <>
+    {busy && pick.photo && <PhotoProgressDialog title="Explore wines" stage="Researching your wine…" photos={[pick.photo]}/>}
+    <details className="explore-source">
+      <summary>Learn more <span>{source ? source.vintage ? 'Vintage source' : 'Wine source' : 'Style guide'}</span></summary>
+      {source ? <>
+        <p>{source.note}</p>
+        <small>{source.vintage ? 'Source for the '+source.vintage+' vintage' : 'General information about the wine. Vintage unconfirmed by source.'}</small>
+        <a href={source.url} target="_blank" rel="noreferrer">{new URL(source.url).hostname.replace(/^www\./,'')} <ArrowUpRight size={16}/></a>
+      </> : <>
+        <p>This description is a style estimate. Look for a published source for this particular wine.</p>
+        <button className="outline" disabled={busy} onClick={lookup}>{busy?'Looking for sources…':'Research this wine · $0.10'}</button>
+        {error && <p role="alert" className="error">{error}</p>}
+      </>}
+    </details>
+  </>;
 }
 
 export default function ExploreResults({result,sessionId,scan,archived,bookmark,feedback,call,onNew,onRevise}: Props) {

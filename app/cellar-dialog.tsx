@@ -1,9 +1,8 @@
-
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
 type Props = {
   label: string;
-  close: () => void;
+  close?: () => void;
   children: ReactNode;
   className?: string;
   dismissOutside?: boolean;
@@ -19,11 +18,18 @@ export default function CellarDialog({ label, close, children, className = '', d
     return () => dialog.close();
   }, []);
 
-  return <dialog ref={ref} aria-label={label} className={'overlay ' + className} onCancel={event => {
-    event.stopPropagation(); // Escape should close only the innermost dialog.
-    event.preventDefault();
-    close();
-  }} onClick={event => {
-    if (dismissOutside && event.target === event.currentTarget) close();
-  }}>{children}</dialog>;
+  return <dialog ref={ref} aria-label={label} className={'overlay ' + className}
+    closedby={close ? undefined : 'none'}
+    onKeyDown={event => {
+      // Older browsers may ignore closedby and force a close on repeated Escape.
+      if (!close && event.key === 'Escape') event.preventDefault();
+    }}
+    onCancel={event => {
+      event.stopPropagation(); // Escape should close only the innermost dialog.
+      event.preventDefault();
+      close?.();
+    }}
+    onClick={event => {
+      if (dismissOutside && event.target === event.currentTarget) close?.();
+    }}>{children}</dialog>;
 }

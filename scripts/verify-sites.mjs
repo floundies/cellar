@@ -73,6 +73,23 @@ try{
   const script=(await home.text()).match(/src="(\/assets\/[^"]+\.js)"/)[1];
   assert.equal((await get(script,owner)).status,200);
   assert.equal((await get('/art/evening.webp',owner)).headers.get('Content-Type'),'image/webp');
+  const movie='/brand/cellar-doors.mp4';
+  const film=readFileSync('public'+movie);
+  const range=(bytes,identity=owner)=>get(movie,{...identity,Range:'bytes='+bytes});
+  assert.equal((await range('0-1',{})).status,401);
+  assert.equal((await range('0-1',other)).status,403);
+  assert.equal((await get('/brand/cellar-doors.webp',owner)).headers.get('Content-Type'),'image/webp');
+  const full=await get(movie,owner);
+  assert.equal(full.status,200);
+  assert.equal(full.headers.get('Content-Type'),'video/mp4');
+  assert(Buffer.from(await full.arrayBuffer()).equals(film));
+  for(const [spec,start,end] of [['0-1',0,1],['-5',film.length-5,film.length-1],[(film.length-3)+'-',film.length-3,film.length-1]]){
+    const part=await range(spec);
+    assert.equal(part.status,206);
+    assert.equal(part.headers.get('Content-Range'),'bytes '+start+'-'+end+'/'+film.length);
+    assert(Buffer.from(await part.arrayBuffer()).equals(film.subarray(start,end+1)));
+  }
+  assert.equal((await range(film.length+'-')).status,416);
   assert.equal((await get('/',{'oai-authenticated-user-id':'first'})).status,200);
   for(const path of ['/','/api/cellar','/api/backup','/api/backup?eligibility','/api/photo/x',script])assert.equal((await get(path,other)).status,403);
   assert.equal((await get('/signout',{...owner,Origin:origin},'POST')).headers.get('Location'),'/signout-with-chatgpt?return_to=%2F');

@@ -1,3 +1,4 @@
+import CellarBrand from './cellar-brand';
 import {useLayoutEffect,useRef,useState} from 'react';
 import {Check, ChevronLeft, Grape, Grid2X2, LockKeyhole, Refrigerator, Wine} from 'lucide-react';
 import type {TastePreferences} from '../lib/taste';
@@ -104,7 +105,7 @@ export default function Onboarding({data,preview,onSave,onLeave}:Props){
   return <main className={'intro'+(bookend?' intro-cover':'')+' intro-step-'+stage}>
     <div className="intro-image">
       <img key={photo} alt="" src={'/art/'+photo+'.webp'} fetchPriority="high"/>
-      <div className="intro-brand"><Grape strokeWidth={1.25}/>Cellar</div>
+      <div className="intro-brand"><CellarBrand/></div>
       {caption&&<span className="intro-caption">{caption}</span>}
     </div>
     <div className="intro-content">

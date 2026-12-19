@@ -44,6 +44,9 @@ Visit [Cellar on this computer](http://127.0.0.1:8787). Open the new hidden file
 
 ## Inside Cellar
 
+The cellar doors open in a short, silent animation. Tap or press Escape to skip it once your collection is ready. Cellar skips the video when your device requests reduced motion.
+
+- **Photo scans** keep your selected images visible while Cellar works. The bottle and magnifying glass indicate that a scan is in progress. Review the result before adding or opening a bottle.
 - **Set up my cellar** guides you through storage, your first bottle and taste preferences. You can skip any step or import your own collection. Try it again from **Settings → Preview setup** without changing your cellar.
 - **Cellar** opens to racks and fridges. Start with a rack, a fridge or both. Tap the pencil to resize or delete one. Deleting a rack or fridge moves its bottles to **Waiting for a place** and preserves your inventory. Switch to Bottles to search.
 - **Journal** keeps tasting notes and ratings. Use complete backup in Settings to export the records and referenced photos.

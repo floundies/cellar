@@ -11,7 +11,7 @@ if(!owner.project_id||manifest.project_id!==owner.project_id||!/^[a-f0-9]{64}$/.
 const dir='work/sites-client';
 await client({build:{outDir:dir,emptyOutDir:true}});
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
-  '.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json'};
+  '.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.mp4':'video/mp4','.webmanifest':'application/manifest+json'};
 const files={};
 for(const entry of readdirSync(dir,{recursive:true,withFileTypes:true})){
   if(entry.isDirectory())continue;

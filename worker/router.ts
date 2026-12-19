@@ -7,6 +7,28 @@ import * as voice from '../app/api/voice/route';
 type Authorize=(req:Request,env:Cloudflare.Env)=>Promise<Response|null>;
 type Serve=(req:Request,env:Cloudflare.Env)=>Response|Promise<Response>;
 
+// Safari probes the opening film with a two-byte range. Some asset servers
+// return the whole file instead. Preserve native partial responses when available.
+async function openingFilm(req:Request, response:Response){
+  if(response.status!==200)return response;
+  const headers=new Headers(response.headers);
+  headers.set('Accept-Ranges','bytes');
+  const range=/^bytes=(\d*)-(\d*)$/.exec(req.headers.get('Range')??'');
+  if(!range||(!range[1]&&!range[2])||req.headers.has('If-Range'))
+    return new Response(response.body,{headers});
+
+  const film=await response.arrayBuffer();
+  const size=film.byteLength;
+  const start=range[1]?Number(range[1]):Math.max(0,size-Number(range[2]));
+  const end=range[1]&&range[2]?Math.min(Number(range[2]),size-1):size-1;
+  if(start>end){
+    return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});
+  }
+  headers.set('Content-Range','bytes '+start+'-'+end+'/'+size);
+  headers.set('Content-Length',String(end-start+1));
+  return new Response(film.slice(start,end+1),{status:206,headers});
+}
+
 export function createWorker(authorize:Authorize,serve:Serve){
   async function route(req:Request,env:Cloudflare.Env){
     const path=new URL(req.url).pathname;
@@ -32,7 +54,8 @@ export function createWorker(authorize:Authorize,serve:Serve){
       if(post)return photo.POST(req,context);
     }
     if(path.startsWith('/api/')||!get)return new Response('Not found',{status:404});
-    return serve(req,env);
+    const asset=await serve(req,env);
+    return path==='/brand/cellar-doors.mp4'?openingFilm(req,asset):asset;
   }
 
   return {

@@ -40,8 +40,8 @@ async function serve({cwd}){
   let log='';
   const append=b=>{log=(log+b).slice(-1300)};
   child.stdout.on('data',append);child.stderr.on('data',append);
-  const request=(path,cookie='',body,origin=base)=>fetch(base+path,{redirect:'manual',method:body===undefined?'GET':'POST',
-    headers:{Cookie:cookie,'oai-authenticated-user-id':'fake','oai-authenticated-user-email':['fake','example.test'].join('@'),...(body===undefined?{}:{Origin:origin,'Content-Type':typeof body==='string'?'application/x-www-form-urlencoded':'application/json'})},
+  const request=(path,cookie='',body,origin=base,extra={})=>fetch(base+path,{redirect:'manual',method:body===undefined?'GET':'POST',
+    headers:{...extra,Cookie:cookie,'oai-authenticated-user-id':'fake','oai-authenticated-user-email':['fake','example.test'].join('@'),...(body===undefined?{}:{Origin:origin,'Content-Type':typeof body==='string'?'application/x-www-form-urlencoded':'application/json'})},
     body:typeof body==='string'||Buffer.isBuffer(body)?body:JSON.stringify(body),signal:AbortSignal.timeout(5000)});
   for(let i=0;i<140&&child.exitCode===null;i++){
     try{const r=await request('/');await r.text();return request}catch{await delay(150)}
@@ -69,7 +69,13 @@ try{
   for(const path of ['/api/cellar','/api/backup','/api/backup?eligibility','/api/photo/example','/api/assets','/api/voice'])
     for(const body of [undefined,{}])assert.equal((await a(path,'',body)).status,401);
   assert.equal((await a('/signin','','key=wrong')).status,401);
+  const opening='/brand/cellar-doors.mp4';
+  assert.equal((await a(opening)).status,401);
   const owner=await login(a,one.key);
+  const probe=await a(opening,owner,undefined,undefined,{Range:'bytes=0-1'});
+  assert.equal(probe.status,206,'Safari video range request');
+  assert.equal(probe.headers.get('Content-Type'),'video/mp4');
+  assert.equal((await probe.arrayBuffer()).byteLength,2);
   assert.equal((await a('/api/cellar',owner,{},'https://invalid.example')).status,403);
   const page=await a('/',owner);
   assert.equal(page.status,200);

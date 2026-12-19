@@ -1,0 +1,130 @@
+.cellar-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .052em;
+  font-size: 140px;
+  width: 1em;
+}
+.cellar-crest { width: .33em; height: auto; }
+.cellar-name { width: 1em; height: auto; }
+[data-theme=light] :is(.sidebar-brand, .collection-caption, .signin, footer, .app:not(.app--home) .mobile-brand) {
+  --signature-ink: #35171a;
+  --signature-brass: #976233;
+}
+.cellar-brand { color: var(--signature-ink, #fff3d7); }
+.cellar-crest { color: var(--signature-brass, #f1c784); }
+
+.signin .cellar-brand { font-size: 180px; }
+.sidebar-brand { display: block; align-self: center; }
+.sidebar { overflow-y: auto; }
+.sidebar .nav-label { margin-top: 32px; }
+.collection-caption { display: flex; align-items: center; gap: 12px; }
+.collection-caption .cellar-crest { width: 33px; }
+.mobile-brand { display: none; }
+.intro-brand .cellar-brand, .mobile-brand .cellar-brand, .app > footer .cellar-brand {
+  width: auto;
+  flex-direction: row;
+  gap: .095em;
+}
+.mobile-brand .cellar-crest, .app > footer .cellar-crest { width: .39em; }
+.app > footer .cellar-brand { font-size: 64px; }
+.app > footer > span:nth-child(2) { margin-right: auto; }
+.app > footer > small { font-size: inherit; display: flex; align-items: center; gap: 7px; }
+@media (max-width: 760px) {
+  .collection-caption { display: none; }
+  .topbar { gap: 10px; }
+  .mobile-brand { display: flex; align-items: center; min-height: 44px; }
+  .mobile-brand .cellar-brand { font-size: clamp(74px, 23.5vw, 99px); }
+  .app--home .mobile-brand { --signature-brass: #ffda9e; }
+  .app > footer { row-gap: 16px; }
+}
+@media (max-width: 355px) {
+  .topbar-actions { gap: 5px; }
+}
+@media (min-width: 761px) and (max-height: 670px) {
+  .sidebar { padding-top: 20px; }
+  .sidebar .cellar-brand { font-size: 108px; }
+  .sidebar .nav-label { margin-top: 20px; }
+}
+
+html:has(.cellar-opening) { overflow: hidden; }
+.cellar-opening {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff4db;
+  background: #170d08 url('/brand/cellar-doors.webp') center 60%/cover;
+  transition: opacity .32s ease-out;
+}
+.cellar-opening.is-leaving { opacity: 0; }
+/* A fixed layer makes Safari paint a solid status bar. Use the same photo
+   offset as Home, limiting the page to the film until it finishes. */
+@supports (-webkit-touch-callout:none) and (anchor-name:--cellar) {
+  @media (max-width:760px) and (orientation:portrait) {
+    html:has(.cellar-opening) {
+      overflow: auto;
+      overscroll-behavior: none;
+      scroll-snap-type: y mandatory;
+    }
+    body:has(.cellar-opening:not(.is-leaving)) { background: #58321d; }
+    body:has(.cellar-opening), .cellar-opening {
+      height: calc(100dvh + var(--photo-offset));
+      overflow: clip;
+      touch-action: none;
+    }
+    .cellar-opening { position: absolute; bottom: auto; }
+  }
+}
+.cellar-opening video, .cellar-opening::after, .opening-skip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cellar-opening video { object-fit: cover; object-position: center 60%; }
+.cellar-opening::after {
+  content: '';
+  background: linear-gradient(0deg, #0e0601e8, #1a0a02ad 25%, #14080275 37%, transparent 51%);
+}
+.opening-title {
+  position: absolute;
+  bottom: max(13.5%, env(safe-area-inset-bottom));
+  z-index: 1;
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  font-size: min(59vw, 33.2dvh);
+}
+.opening-title .cellar-brand { font-size: inherit; }
+.opening-title p {
+  margin: .86em 0 0;
+  color: inherit;
+  font: italic .0712em/1.2 Georgia, serif;
+  letter-spacing: .01em;
+}
+.opening-status {
+  position: absolute;
+  z-index: 1;
+  width: 100%;
+  bottom: max(5%, env(safe-area-inset-bottom));
+  font-size: 15px;
+  text-align: center;
+}
+.opening-skip { z-index: 2; background: transparent; padding: 0; cursor: pointer; }
+.opening-skip:focus-visible { outline: 2px solid #fff3d7; outline-offset: -6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .opening-title svg, .opening-title p { animation: signature-in .78s ease-out both; }
+  .opening-title .cellar-name { animation-delay: .18s; }
+  .opening-title p { animation-delay: .43s; }
+  .opening-status { animation: signature-in .35s 3.4s both; }
+  @keyframes signature-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cellar-opening { transition: none; }
+}
