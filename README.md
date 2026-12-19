@@ -4,17 +4,17 @@ A private wine cellar for one household. Find a bottle by its rack and shelf, re
 
 [Install with an agent](#ask-an-agent-to-install-it) · [Run locally](#run-locally-yourself) · [Set up ChatGPT Sites](SITES.md)
 
-![Cellar on desktop showing a Mendoza vineyard, tonight’s Bandol Rosé in the kitchen fridge, and the drinking windows for 34 bottles](docs/screenshots/overview.webp)
+![Cellar on desktop with a Sonoma vineyard, tonight’s Bandol Rosé and drinking windows for 34 bottles](docs/screenshots/overview.webp)
 
 <p align="center">
-  <img src="docs/screenshots/tonight.webp" width="32%" alt="Tonight’s wine, a suggested pairing and its exact fridge location beneath the hills of Tuscany">
-  <img src="docs/screenshots/racks.webp" width="32%" alt="Dining room rack with vintages and bottle positions arranged by shelf and slot">
-  <img src="docs/screenshots/journal.webp" width="32%" alt="Wine journal with a five-star Etna Rosso and tasting notes from dinner">
+  <img src="docs/screenshots/tonight.webp" width="32%" alt="Cellar on mobile with a Tuscan vineyard and a Bandol Rosé on shelf 3, slot 1 of the kitchen fridge">
+  <img src="docs/screenshots/racks.webp" width="32%" alt="Dining room rack with 20 of 25 slots filled, showing vintages and open spaces by shelf">
+  <img src="docs/screenshots/journal.webp" width="32%" alt="Wine journal with ratings and tasting notes for Etna Rosso and Sonoma Coast Pinot">
 </p>
 
 ## Choose where Cellar runs
 
-Each installation starts with an empty collection and its own storage.
+The screenshots show a sample collection. Each installation starts with an empty collection and its own storage.
 
 | I want to… | Choose | Sign in with |
 | --- | --- | --- |
